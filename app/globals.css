@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --bg-gradient: linear-gradient(180deg, #8fd3a0 0%, #b9e4b8 40%, #dcefc6 75%, #f1f7df 100%);
   --background: #ffffff;
   --foreground: #171717;
 }
@@ -10,10 +11,10 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
-  --color-ink: #0b1220;
-  --color-chalk: #eaf3fd;
-  --color-mint: #2563d9;
-  --color-amber: #f5b13d;
+  --color-ink: #0f2419;
+  --color-chalk: #edf6ec;
+  --color-mint: #1b7a4b;
+  --color-amber: #ff8a4c;
 }
 
 @media (prefers-color-scheme: dark) {

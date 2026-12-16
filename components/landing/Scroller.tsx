@@ -283,7 +283,7 @@ function Video({ shop, f }: { shop: (typeof SHOPS)[number]; f: number }) {
       <div className="relative mx-auto flex aspect-[9/16] h-full max-h-[300px] flex-col justify-end overflow-hidden rounded-xl bg-ink p-3 sm:max-h-none">
         <div className="absolute inset-0 bg-gradient-to-br from-mint/60 via-ink to-ink" />
         <div className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90">
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="#10243a"><path d="M5 3l10 6-10 6z" /></svg>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="#0f2419"><path d="M5 3l10 6-10 6z" /></svg>
         </div>
         <p className="relative font-[family-name:var(--font-display)] text-sm font-semibold leading-tight text-white">
           {shop.video.title}

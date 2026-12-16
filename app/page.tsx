@@ -5,7 +5,7 @@ import Details from "@/components/landing/Details";
 
 export default function Home() {
   return (
-    <div className="bg-[linear-gradient(180deg,#5f9fe8_0%,#8fbff1_40%,#bcdcf8_75%,#dcecfb_100%)] text-ink">
+    <div className="bg-[image:var(--bg-gradient)] text-ink">
       <Nav />
 
       <section className="mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-5 pb-16 pt-28 sm:px-10">

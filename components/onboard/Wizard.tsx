@@ -108,7 +108,7 @@ export default function Wizard() {
     setError("");
   }
 
-  const shell = "min-h-screen bg-[linear-gradient(180deg,#5f9fe8_0%,#8fbff1_45%,#cfe5fa_100%)] text-ink";
+  const shell = "min-h-screen bg-[image:var(--bg-gradient)] text-ink";
 
   if (phase === "working") {
     return (
