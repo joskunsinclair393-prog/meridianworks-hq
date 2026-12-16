@@ -21,3 +21,9 @@ Open http://localhost:3000.
 1. Replace the mock generator with a Claude API call
 2. Add a database and clinic accounts
 3. Connect real phone/SMS booking
+
+## Meridian OS prototype (`/os`)
+An interactive, fully mocked "AI company operating system" dashboard: Command Center with approval queue, Inbox AI, Bookings & concierge, Video Studio, and Integrations.
+- Route: http://localhost:3000/os
+- Everything lives in `components/MeridianOS.tsx`
+- Mock data is in the `MOCK_*` constants at the top. Simulated side effects are in `meridianApi`. Replace each function body with a real `fetch()` to wire up the backend.
