@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Ghost, { type GhostMood } from "@/components/Ghost";
 import { SHOPS } from "./data";
 import { EXTRAS } from "./extras";
+import { MORE } from "./more";
 
 const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -15,26 +16,47 @@ const SCENES = [
     say: "I read every email and message, sort them, and answer in your voice. If I'm not sure, I wait for you.",
   },
   {
-    title: "Then I talk to your customers.",
+    title: "I keep your website current.",
+    say: "You text me a change, and I put it on your website and your Google listing.",
+  },
+  {
+    title: "I talk to your customers.",
     say: "Questions, bookings and orders get answered at 2 am the same as at noon.",
   },
   {
-    title: "Then I post for you.",
+    title: "I answer your reviews.",
+    say: "Happy reviews get a thank-you right away. Unhappy ones wait for you.",
+  },
+  {
+    title: "I post for you.",
     say: "I cut a short video from your clips, write the caption, and post it when you say so.",
   },
+  {
+    title: "Then I tell you how it went.",
+    say: "One short message at the end of the day: what I did, and what needs you.",
+  },
 ];
+const N = SCENES.length;
 
 // What Puff says and how it looks, given the scene and how far into it the visitor has scrolled.
 function guide(scene: number, f: number): { say: string; mood: GhostMood } {
-  if (scene === 0) return { say: SCENES[0].say, mood: "thinking" };
-  if (scene === 1) {
-    return f > 0.82
-      ? { say: "That one's unusual, so I passed it to you. You decide.", mood: "wave" }
-      : { say: SCENES[1].say, mood: "happy" };
+  const base = SCENES[scene].say;
+  switch (scene) {
+    case 0:
+      return { say: base, mood: "thinking" };
+    case 1:
+      return f > 0.8 ? { say: "Done. Customers see the new hours everywhere.", mood: "happy" } : { say: base, mood: "calm" };
+    case 2:
+      return f > 0.82
+        ? { say: "That one's unusual, so I passed it to you. You decide.", mood: "wave" }
+        : { say: base, mood: "happy" };
+    case 3:
+      return f > 0.8 ? { say: "Reply posted. Nice review!", mood: "happy" } : { say: base, mood: "calm" };
+    case 4:
+      return f > 0.88 ? { say: "Posted, right on schedule.", mood: "happy" } : { say: base, mood: "calm" };
+    default:
+      return f > 0.8 ? { say: "That's my day. Goodnight, see you at 6 am!", mood: "wave" } : { say: base, mood: "happy" };
   }
-  return f > 0.88
-    ? { say: "Posted, right on schedule. That's my day!", mood: "happy" }
-    : { say: SCENES[2].say, mood: "calm" };
 }
 
 export default function Scroller() {
@@ -69,14 +91,12 @@ export default function Scroller() {
   const mins = Math.round(360 + p * (1439 - 360));
   const h24 = Math.floor(mins / 60);
   const clock = `${h24 % 12 || 12}:${String(mins % 60).padStart(2, "0")} ${h24 >= 12 ? "pm" : "am"}`;
-  const scene = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
-  const s0 = seg(p, 0.02, 0.32);
-  const s1 = seg(p, 0.36, 0.65);
-  const s2 = seg(p, 0.7, 0.98);
-  const g = guide(scene, [s0, s1, s2][scene]);
+  const scene = Math.min(N - 1, Math.floor(p * N));
+  const f = seg(p, scene / N + 0.01, (scene + 1) / N - 0.02);
+  const g = guide(scene, f);
 
   return (
-    <div ref={wrap} className="relative h-[420vh] bg-night text-white">
+    <div ref={wrap} className="relative h-[800vh] bg-night text-white">
       <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden px-5 pb-6 pt-24 sm:px-10 sm:pt-20">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_60%_at_72%_50%,rgba(255,255,255,0.07),transparent_70%)]" />
         <div className="mx-auto grid w-full max-w-6xl items-center gap-6 md:grid-cols-[1fr_1.25fr] md:gap-12">
@@ -148,17 +168,23 @@ export default function Scroller() {
               </span>
             </div>
 
-            {/* scene 0: inbox */}
             <Pane show={scene === 0}>
-              <Inbox shop={shop} t={s0 * shop.inbox.length} />
+              <Inbox shop={shop} t={(scene === 0 ? f : scene > 0 ? 1 : 0) * shop.inbox.length} />
             </Pane>
-            {/* scene 1: chat */}
             <Pane show={scene === 1}>
-              <Chat shop={shop} f={s1} />
+              <Website shop={shop} f={scene === 1 ? f : 0} />
             </Pane>
-            {/* scene 2: video */}
             <Pane show={scene === 2}>
-              <Video shop={shop} f={s2} />
+              <Chat shop={shop} f={scene === 2 ? f : 0} />
+            </Pane>
+            <Pane show={scene === 3}>
+              <Review shop={shop} f={scene === 3 ? f : 0} />
+            </Pane>
+            <Pane show={scene === 4}>
+              <Video shop={shop} f={scene === 4 ? f : 0} />
+            </Pane>
+            <Pane show={scene === 5}>
+              <Recap shop={shop} f={scene === 5 ? f : 0} />
             </Pane>
           </div>
         </div>
@@ -367,6 +393,108 @@ function Video({ shop, f }: { shop: (typeof SHOPS)[number]; f: number }) {
               </li>
             );
           })}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function Tick({ on, children }: { on: boolean; children: React.ReactNode }) {
+  return (
+    <li className={"flex gap-2 text-sm text-ink/80 transition-opacity duration-300 " + (on ? "opacity-100" : "opacity-0")}>
+      <span className="text-mint">✓</span>
+      {children}
+    </li>
+  );
+}
+
+function Website({ shop, f }: { shop: (typeof SHOPS)[number]; f: number }) {
+  const m = MORE[shop.id];
+  const banner = seg(f, 0.2, 0.6);
+  return (
+    <div className="flex h-full flex-col gap-3 p-4 sm:p-5">
+      <div className="flex">
+        <div className="max-w-[85%]">
+          <p className="mb-1 text-xs text-ink/50">Text from you</p>
+          <p className="rounded-2xl rounded-bl-sm bg-chalk px-4 py-2 text-sm leading-relaxed text-ink">{m.owner}</p>
+        </div>
+      </div>
+      <div className="min-h-0 flex-1 overflow-hidden rounded-xl ring-1 ring-ink/10">
+        <div className="flex items-center gap-2 border-b border-ink/10 bg-chalk px-3 py-1.5">
+          <span className="truncate rounded-md bg-panel px-2 py-0.5 text-xs text-ink/60">{m.domain}</span>
+        </div>
+        <div className={"px-4 py-2.5 text-sm font-medium transition-colors " + (banner > 0 ? "bg-ink text-on-ink" : "bg-chalk text-ink/30")}>
+          {banner > 0 ? typed(m.banner, banner) : "Banner: none"}
+          {banner > 0 && banner < 1 && <span className="ml-0.5 inline-block h-3.5 w-0.5 translate-y-0.5 bg-on-ink motion-safe:animate-pulse" />}
+        </div>
+        <div className="space-y-2 p-4">
+          <p className="font-[family-name:var(--font-display)] text-lg font-semibold text-ink">{shop.name}</p>
+          <span className="block h-2 w-3/4 rounded-full bg-ink/10" />
+          <span className="block h-2 w-2/3 rounded-full bg-ink/10" />
+          <span className="block h-2 w-1/2 rounded-full bg-ink/10" />
+        </div>
+      </div>
+      <ul className="hidden space-y-1 sm:block">
+        <Tick on={f > 0.62}>Website banner updated</Tick>
+        <Tick on={f > 0.7}>Google opening hours updated</Tick>
+        <Tick on={f > 0.78}>Ready to answer questions about it</Tick>
+      </ul>
+    </div>
+  );
+}
+
+function Review({ shop, f }: { shop: (typeof SHOPS)[number]; f: number }) {
+  const r = MORE[shop.id].review;
+  const reply = seg(f, 0.2, 0.65);
+  const posted = f > 0.75;
+  return (
+    <div className="flex h-full flex-col gap-3 p-4 sm:p-5">
+      <div className="rounded-xl bg-chalk p-4">
+        <div className="flex items-center justify-between gap-3">
+          <p className="font-semibold text-ink">{r.name}</p>
+          <p className="text-sm tracking-widest text-ink" aria-label="5 out of 5 stars">★★★★★</p>
+        </div>
+        <p className="mt-1.5 text-sm leading-relaxed text-ink/80 sm:text-base">{r.text}</p>
+      </div>
+      <div className="ml-6 rounded-xl border border-ink/15 p-4">
+        <div className="flex items-center justify-between">
+          <p className="text-xs text-ink/50">Reply from {shop.name}</p>
+          <span className={"rounded-full px-2.5 py-0.5 text-xs font-medium transition " + (posted ? "bg-mint text-on-mint" : "bg-chalk text-ink/50")}>
+            {posted ? "Posted" : "Writing"}
+          </span>
+        </div>
+        <p className="mt-1.5 min-h-[3rem] text-sm leading-relaxed text-ink sm:text-base">{typed(r.reply, reply)}</p>
+      </div>
+      <ul className="mt-auto hidden space-y-1 sm:block">
+        <Tick on={f > 0.1}>5 stars and kind words, so it&apos;s routine</Tick>
+        <Tick on={f > 0.3}>Used their name and what they mentioned</Tick>
+        <Tick on={f > 0.78}>Unhappy reviews always come to you first</Tick>
+      </ul>
+    </div>
+  );
+}
+
+function Recap({ shop, f }: { shop: (typeof SHOPS)[number]; f: number }) {
+  const m = MORE[shop.id];
+  const count = seg(f, 0.05, 0.5);
+  return (
+    <div className="flex h-full flex-col gap-3 p-4 sm:p-5">
+      <p className="text-xs text-ink/50">Message to you, 11:00 pm</p>
+      <p className="font-[family-name:var(--font-display)] text-lg font-semibold text-ink sm:text-xl">Your day at {shop.name}</p>
+      <div className="grid grid-cols-3 gap-2">
+        {m.recap.map((st) => (
+          <div key={st.label} className="rounded-xl bg-chalk p-3">
+            <p className="font-[family-name:var(--font-display)] text-2xl font-bold tabular-nums text-ink sm:text-3xl">{Math.round(st.value * count)}</p>
+            <p className="mt-0.5 text-xs leading-tight text-ink/60">{st.label}</p>
+          </div>
+        ))}
+      </div>
+      <div className={"rounded-xl border-l-4 border-ink bg-chalk px-4 py-3 transition-opacity duration-300 " + (f > 0.55 ? "opacity-100" : "opacity-0")}>
+        <p className="font-[family-name:var(--font-display)] font-semibold text-ink">Needs you tomorrow</p>
+        <ul className="mt-1 space-y-0.5 text-sm text-ink/75">
+          {m.needsYou.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
         </ul>
       </div>
     </div>

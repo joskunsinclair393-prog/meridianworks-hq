@@ -2,6 +2,7 @@ import Link from "next/link";
 import Nav from "@/components/landing/Nav";
 import Scroller from "@/components/landing/Scroller";
 import Details from "@/components/landing/Details";
+import Upcoming from "@/components/landing/Upcoming";
 import PuffSays from "@/components/landing/PuffSays";
 
 export default function Home() {
@@ -26,6 +27,8 @@ export default function Home() {
       <Scroller />
 
       <Details />
+
+      <Upcoming />
 
       <section className="mx-auto max-w-4xl px-5 pb-28 pt-8 sm:px-10">
         <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
