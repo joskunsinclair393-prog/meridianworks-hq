@@ -4,8 +4,8 @@ export const metadata = { title: "Chat widget preview – Meridian" };
 
 export default function WidgetPreview() {
   return (
-    <main className="min-h-screen bg-chalk text-ink">
-      <nav className="flex items-center justify-between border-b border-ink/10 bg-white px-6 py-4">
+    <main className="ui-dark min-h-screen bg-night text-ink">
+      <nav className="flex items-center justify-between border-b border-ink/10 bg-panel px-6 py-4">
         <span className="font-[family-name:var(--font-display)] text-xl font-semibold">
           Bright Smile Dental
         </span>
@@ -26,7 +26,7 @@ export default function WidgetPreview() {
         </p>
         <div className="mt-10 grid gap-4 sm:grid-cols-3">
           {["Cleanings and exams", "Whitening", "Crowns and fillings"].map((s) => (
-            <div key={s} className="h-32 rounded-xl bg-white p-5 font-medium ring-1 ring-ink/10">
+            <div key={s} className="h-32 rounded-xl bg-panel p-5 font-medium ring-1 ring-ink/10">
               {s}
             </div>
           ))}

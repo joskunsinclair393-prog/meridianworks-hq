@@ -1,0 +1,282 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { APPROVALS, JOBS, KINDS, TONES, buildPlan, describe, type Answers, type Group } from "@/lib/plan";
+
+type Step =
+  | { id: "name" | "city"; q: string; hint: string; type: "text"; placeholder: string }
+  | { id: "kind" | "tone" | "approval"; q: string; hint: string; type: "choice"; options: string[] }
+  | { id: "url"; q: string; hint: string; type: "url" }
+  | { id: "jobs"; q: string; hint: string; type: "multi"; options: string[] };
+
+const STEPS: Step[] = [
+  { id: "name", q: "What's your business called?", hint: "This is the name your AI employee will use with customers.", type: "text", placeholder: "Rye & Co. Bakery" },
+  { id: "kind", q: "What kind of business is it?", hint: "Pick the closest one.", type: "choice", options: KINDS },
+  { id: "url", q: "What's your website address?", hint: "So it can learn your hours, prices and services.", type: "url" },
+  { id: "city", q: "Where are you based?", hint: "Town or city is enough.", type: "text", placeholder: "Austin, Texas" },
+  { id: "jobs", q: "What should it take off your plate?", hint: "Pick as many as you like.", type: "multi", options: JOBS },
+  { id: "tone", q: "How should it sound?", hint: "It will write like this in every message.", type: "choice", options: TONES },
+  { id: "approval", q: "How much should it do without asking you?", hint: "You can change this any time.", type: "choice", options: APPROVALS },
+];
+
+const EMPTY: Answers = { name: "", kind: "", url: "", noSite: false, city: "", jobs: [], tone: "", approval: "" };
+
+function normalizeUrl(raw: string): string | null {
+  const v = raw.trim();
+  if (!v) return null;
+  const withProto = /^https?:\/\//i.test(v) ? v : `https://${v}`;
+  try {
+    const u = new URL(withProto);
+    return u.hostname.includes(".") ? u.hostname.replace(/^www\./, "") + (u.pathname === "/" ? "" : u.pathname) : null;
+  } catch {
+    return null;
+  }
+}
+
+export default function Wizard() {
+  const [i, setI] = useState(0);
+  const [a, setA] = useState<Answers>(EMPTY);
+  const [error, setError] = useState("");
+  const [phase, setPhase] = useState<"ask" | "working" | "done">("ask");
+  const [groups, setGroups] = useState<Group[]>([]);
+  const [ai, setAi] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const step = STEPS[i];
+  const last = i === STEPS.length - 1;
+
+  function valid(): string {
+    switch (step.id) {
+      case "name": return a.name.trim() ? "" : "Enter your business name to continue.";
+      case "city": return a.city.trim() ? "" : "Enter where you're based to continue.";
+      case "kind": return a.kind ? "" : "Pick one to continue.";
+      case "tone": return a.tone ? "" : "Pick one to continue.";
+      case "approval": return a.approval ? "" : "Pick one to continue.";
+      case "jobs": return a.jobs.length ? "" : "Pick at least one to continue.";
+      case "url":
+        if (a.noSite) return "";
+        return normalizeUrl(a.url) ? "" : "Enter an address like ryeandco.com, or choose “I don't have a website”.";
+    }
+  }
+
+  async function finish(final: Answers) {
+    setPhase("working");
+    let result: Group[] | null = null;
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ description: describe(final) }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { taskGroups?: Group[] };
+        if (Array.isArray(data.taskGroups) && data.taskGroups.length) {
+          result = data.taskGroups.filter((g) => g && typeof g.title === "string" && Array.isArray(g.items));
+        }
+      }
+    } catch {
+      /* fall through to the built-in plan */
+    }
+    setAi(!!result?.length);
+    setGroups(result?.length ? result : buildPlan(final));
+    setPhase("done");
+  }
+
+  function next() {
+    const err = valid();
+    setError(err);
+    if (err) return;
+    let cur = a;
+    if (step.id === "url" && !a.noSite) {
+      cur = { ...a, url: normalizeUrl(a.url) ?? a.url };
+      setA(cur);
+    }
+    if (last) finish(cur);
+    else setI(i + 1);
+  }
+
+  function back() {
+    setError("");
+    setI(Math.max(0, i - 1));
+  }
+
+  function restart() {
+    setA(EMPTY);
+    setI(0);
+    setPhase("ask");
+    setError("");
+  }
+
+  const shell = "ui-dark min-h-screen bg-night text-white";
+
+  if (phase === "working") {
+    return (
+      <main className={shell + " flex items-center justify-center px-5"}>
+        <div className="rounded-3xl bg-panel p-10 text-center text-ink ring-1 ring-white/10 shadow-2xl shadow-black/50">
+          <p className="font-[family-name:var(--font-display)] text-2xl font-bold">Building your plan…</p>
+          <p className="mt-2 text-ink/70" aria-live="polite">Working out what your AI employee will handle for {a.name}.</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (phase === "done") {
+    const rows: [string, string][] = [
+      ["Business", a.name],
+      ["Type", a.kind],
+      ["Website", a.noSite ? "No website yet" : a.url],
+      ["Location", a.city],
+      ["Voice", a.tone],
+      ["Approval", a.approval],
+    ];
+    return (
+      <main className={shell + " px-5 py-10 sm:py-16"}>
+        <div className="mx-auto max-w-4xl">
+          <Link href="/" className="font-[family-name:var(--font-display)] text-xl font-bold">Meridian</Link>
+          <h1 className="mt-10 font-[family-name:var(--font-display)] text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
+            Here&apos;s your AI employee for {a.name}.
+          </h1>
+
+          <dl className="mt-8 grid gap-px overflow-hidden rounded-2xl bg-ink/10 text-ink ring-1 ring-white/10 sm:grid-cols-2">
+            {rows.map(([k, v]) => (
+              <div key={k} className="bg-panel px-5 py-4">
+                <dt className="text-sm text-ink/60">{k}</dt>
+                <dd className="mt-0.5 font-medium">{v}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <h2 className="mt-12 font-[family-name:var(--font-display)] text-2xl font-bold sm:text-3xl">What it will handle</h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {groups.map((g) => (
+              <div key={g.title} className="rounded-2xl bg-panel p-5 text-ink ring-1 ring-white/10">
+                <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold">{g.title}</h3>
+                <ul className="mt-3 space-y-2 text-ink/85">
+                  {g.items.map((it) => (
+                    <li key={it} className="flex gap-2"><span className="text-mint">✓</span>{it}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <p className="mt-8 max-w-2xl rounded-2xl bg-white/10 p-4 text-sm leading-relaxed text-white/80">
+            This is an early demo. Nothing has been set up or sent, and your answers stay in this browser tab.
+            {ai ? " This plan was written by AI from your answers." : " This plan was built from your answers."} It
+            handles business tasks only and never gives medical, legal or financial advice.
+          </p>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button onClick={restart} className="btn-glow rounded-full px-7 py-3.5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
+              Start over
+            </button>
+            <Link href="/" className="rounded-full bg-white/10 px-7 py-3.5 font-semibold text-white ring-1 ring-white/25 hover:ring-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
+              Back to home
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const choiceBtn = (on: boolean) =>
+    "w-full rounded-2xl px-5 py-3.5 text-left font-medium ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint " +
+    (on ? "bg-ink text-on-ink ring-ink" : "bg-panel ring-ink/15 hover:ring-ink/50");
+
+  return (
+    <main className={shell + " flex flex-col px-5 pb-10 pt-6"}>
+      <header className="mx-auto flex w-full max-w-xl items-center justify-between">
+        <Link href="/" className="font-[family-name:var(--font-display)] text-xl font-bold">Meridian</Link>
+        <span className="text-sm font-medium text-white/70">{i + 1} of {STEPS.length}</span>
+      </header>
+      <div className="mx-auto mt-4 flex w-full max-w-xl gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={i + 1} aria-label="Progress">
+        {STEPS.map((s, n) => (
+          <span key={s.id} className={"h-1.5 flex-1 rounded-full " + (n <= i ? "bg-sun" : "bg-white/20")} />
+        ))}
+      </div>
+
+      <form
+        key={step.id}
+        onSubmit={(e) => { e.preventDefault(); next(); }}
+        className="mx-auto mt-8 w-full max-w-xl flex-1 motion-safe:animate-[rise_0.25s_ease-out]"
+      >
+        <div className="rounded-3xl bg-panel p-6 text-ink shadow-2xl shadow-black/50 ring-1 ring-white/10 sm:p-9">
+          <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{step.q}</h1>
+          <p className="mt-2 text-ink/70">{step.hint}</p>
+
+          <div className="mt-6 space-y-2.5">
+            {step.type === "text" && (
+              <input
+                ref={inputRef}
+                autoFocus
+                value={a[step.id]}
+                onChange={(e) => { setA({ ...a, [step.id]: e.target.value }); setError(""); }}
+                placeholder={step.placeholder}
+                aria-label={step.q}
+                aria-invalid={!!error}
+                className="w-full rounded-2xl border border-ink/20 bg-transparent px-5 py-4 text-lg placeholder:text-ink/35 focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint/30"
+              />
+            )}
+            {step.type === "url" && (
+              <>
+                <input
+                  autoFocus
+                  disabled={a.noSite}
+                  value={a.url}
+                  onChange={(e) => { setA({ ...a, url: e.target.value }); setError(""); }}
+                  placeholder="ryeandco.com"
+                  aria-label={step.q}
+                  aria-invalid={!!error}
+                  inputMode="url"
+                  className="w-full rounded-2xl border border-ink/20 bg-transparent px-5 py-4 text-lg placeholder:text-ink/35 focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint/30 disabled:bg-chalk disabled:opacity-50"
+                />
+                <button
+                  type="button"
+                  aria-pressed={a.noSite}
+                  onClick={() => { setA({ ...a, noSite: !a.noSite }); setError(""); }}
+                  className={choiceBtn(a.noSite)}
+                >
+                  I don&apos;t have a website
+                </button>
+              </>
+            )}
+            {step.type === "choice" &&
+              step.options.map((o) => (
+                <button type="button" key={o} aria-pressed={a[step.id] === o} onClick={() => { setA({ ...a, [step.id]: o }); setError(""); }} className={choiceBtn(a[step.id] === o)}>
+                  {o}
+                </button>
+              ))}
+            {step.type === "multi" &&
+              step.options.map((o) => {
+                const on = a.jobs.includes(o);
+                return (
+                  <button
+                    type="button"
+                    key={o}
+                    aria-pressed={on}
+                    onClick={() => { setA({ ...a, jobs: on ? a.jobs.filter((j) => j !== o) : [...a.jobs, o] }); setError(""); }}
+                    className={choiceBtn(on)}
+                  >
+                    {o}
+                  </button>
+                );
+              })}
+          </div>
+
+          <p role="alert" className="mt-3 min-h-6 text-sm font-semibold text-white">{error}</p>
+
+          <div className="mt-4 flex items-center justify-between">
+            <button type="button" onClick={back} disabled={i === 0} className="rounded-full px-5 py-3 font-semibold text-ink/80 hover:text-ink disabled:opacity-0 focus-visible:outline-2 focus-visible:outline-mint">
+              Back
+            </button>
+            <button type="submit" className="btn-glow rounded-full px-8 py-3.5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
+              {last ? "Build my plan" : "Next"}
+            </button>
+          </div>
+        </div>
+        <p className="mt-4 text-center text-sm text-white/60">Early demo: nothing is sent or saved.</p>
+      </form>
+    </main>
+  );
+}

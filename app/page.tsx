@@ -1,75 +1,56 @@
-"use client";
-
-import { useState } from "react";
-import ClinicProfileCard from "@/components/ClinicProfileCard";
-import TaskList from "@/components/TaskList";
-import { generateClinic } from "@/lib/generateClinic";
-import type { ClinicResult } from "@/lib/types";
+import Link from "next/link";
+import Nav from "@/components/landing/Nav";
+import Scroller from "@/components/landing/Scroller";
+import Details from "@/components/landing/Details";
 
 export default function Home() {
-  const [input, setInput] = useState("");
-  const [result, setResult] = useState<ClinicResult | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  async function handleGenerate() {
-    const description = input.trim();
-    if (!description) return;
-    setLoading(true);
-    try {
-      const res = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ description }),
-      });
-      if (!res.ok) throw new Error("api failed");
-      setResult((await res.json()) as ClinicResult);
-    } catch {
-      // No key yet, offline, or API trouble: fall back to the built-in mock.
-      setResult(generateClinic(description));
-    } finally {
-      setLoading(false);
-    }
-  }
-
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-12 sm:py-20">
-      <p className="text-sm font-semibold tracking-wide text-teal-600">MERIDIAN</p>
-      <h1 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">
-        An AI employee for your clinic
-      </h1>
-      <p className="mt-3 text-slate-600">
-        Describe your clinic. See what your AI front desk, admin and marketing teammate will take off your plate.
-      </p>
+    <div className="bg-night text-white">
+      <Nav />
 
-      <form
-        className="mt-8"
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleGenerate();
-        }}
-      >
-        <textarea
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          rows={3}
-          placeholder="I run a 2-chair dental clinic in Austin"
-          className="w-full rounded-2xl border border-slate-300 bg-white p-4 text-slate-900 shadow-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200"
-        />
-        <button
-          type="submit"
-          disabled={!input.trim() || loading}
-          className="mt-3 rounded-xl bg-teal-600 px-6 py-3 font-semibold text-white transition hover:bg-teal-700 disabled:opacity-40"
-        >
-          {loading ? "Generating…" : "Generate"}
-        </button>
-      </form>
-
-      {result && (
-        <div className="mt-10 space-y-8">
-          <ClinicProfileCard profile={result.profile} />
-          <TaskList groups={result.taskGroups} />
+      <section className="relative mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-5 pb-24 pt-28 sm:px-10">
+        <h1 className="max-w-4xl font-[family-name:var(--font-display)] text-5xl font-bold leading-[0.98] tracking-tighter sm:text-7xl md:text-8xl">
+          One AI employee for your whole shop.
+        </h1>
+        <p className="mt-8 max-w-xl text-lg leading-relaxed text-white/70 sm:text-xl">
+          Meridian answers your customers, works your inbox, and posts your videos. You keep running the shop.
+        </p>
+        <p className="mt-10 text-sm text-white/60">Scroll to follow it through a day.</p>
+        <div className="absolute inset-x-0 bottom-[14%]" aria-hidden>
+          <div className="relative h-px bg-white/20">
+            <span className="absolute right-[14%] top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-sun shadow-[0_0_48px_12px_rgba(255,255,255,0.45)]" />
+          </div>
         </div>
-      )}
-    </main>
+      </section>
+
+      <Scroller />
+
+      <Details />
+
+      <section className="mx-auto max-w-4xl px-5 pb-28 pt-8 sm:px-10">
+        <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
+          You stay in charge.
+        </h2>
+        <ul className="mt-10 max-w-2xl space-y-5 text-lg leading-relaxed text-white/80">
+          <li>It asks you before it spends money, offers a discount, or says anything unusual.</li>
+          <li>It never gives medical, legal or financial advice. Those questions go to you.</li>
+          <li>You can see everything it sent and posted, and change how it sounds.</li>
+        </ul>
+        <div className="mt-12 flex flex-wrap gap-4">
+          <Link
+            href="/generate"
+            className="btn-glow rounded-full px-7 py-3.5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
+          >
+            Get started
+          </Link>
+          <Link
+            href="/widget"
+            className="rounded-full bg-white/10 px-7 py-3.5 font-semibold ring-1 ring-white/25 transition hover:ring-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
+          >
+            See the chat widget
+          </Link>
+        </div>
+      </section>
+    </div>
   );
 }

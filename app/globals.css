@@ -10,10 +10,28 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
-  --color-ink: #10243a;
-  --color-chalk: #f3f6f5;
-  --color-mint: #14917f;
-  --color-amber: #f0a04b;
+}
+
+/* Colour tokens are real CSS variables so a .ui-dark area can flip them. */
+@theme {
+  --color-ink: #0a0a0a;
+  --color-chalk: #f2f2f2;
+  --color-panel: #ffffff;
+  --color-mint: #2b2b2b;
+  --color-on-ink: #ffffff;
+  --color-on-mint: #ffffff;
+  --color-night: #0a0a0a;
+  --color-sun: #ffffff;
+  --color-amber: #ffffff;
+}
+
+.ui-dark {
+  --color-ink: #ededed;
+  --color-chalk: #1f1f1f;
+  --color-panel: #141414;
+  --color-mint: #d9d9d9;
+  --color-on-ink: #0a0a0a;
+  --color-on-mint: #0a0a0a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -27,4 +45,24 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body), system-ui, sans-serif;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Black button with a soft white glow. */
+.btn-glow {
+  background: #000;
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 22px rgba(255, 255, 255, 0.16);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.btn-glow:hover {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 34px rgba(255, 255, 255, 0.32);
+}
+.btn-glow:disabled {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+  opacity: 0.5;
 }
