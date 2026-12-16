@@ -19,6 +19,7 @@
  *  5. SHELL            – Sidebar, Command bar, Notifications, Live drawer.
  *  6. MODULES          – Command Center, Inbox, Bookings, Video Studio,
  *                        Integrations.
+ *                        + Meridian Assistant (floating chat helper).
  *  7. ROOT COMPONENT   – <MeridianOS /> (default export).
  * ============================================================================
  */
@@ -35,6 +36,7 @@ import {
 } from "react";
 import {
   Activity,
+  ArrowUp,
   ArrowUpRight,
   AtSign,
   Bell,
@@ -66,7 +68,9 @@ import {
   Mail,
   MapPin,
   Menu,
+  MessageCircle,
   MessageSquare,
+  Minus,
   MonitorPlay,
   PanelRightClose,
   PanelRightOpen,
@@ -77,6 +81,7 @@ import {
   Plus,
   RefreshCw,
   Reply,
+  RotateCcw,
   Rocket,
   Send,
   ShieldCheck,
@@ -1312,7 +1317,7 @@ function ToastStack({ toasts, dismiss }: { toasts: Toast[]; dismiss: (id: string
     ai: { I: Sparkles, c: "text-indigo-400" },
   };
   return (
-    <div className="pointer-events-none fixed bottom-4 left-1/2 z-[70] flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 flex-col gap-2 sm:left-auto sm:right-4 sm:translate-x-0">
+    <div className="pointer-events-none fixed top-16 left-1/2 z-[70] flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 flex-col gap-2 sm:left-auto sm:right-4 sm:translate-x-0">
       {toasts.map((t) => {
         const { I, c } = icon[t.tone];
         return (
@@ -2820,6 +2825,374 @@ function IntegrationsModule() {
 }
 
 /* ============================================================================
+ * 6f. MERIDIAN ASSISTANT — floating chat helper
+ *
+ *  `buildAssistantReply` is the "brain". It reads live app state and returns
+ *  text plus optional one-click actions. To wire a real model, replace its
+ *  body with an LLM call (pass the same snapshot as context and map tool
+ *  calls to the action list).
+ * ========================================================================== */
+
+interface ChatAction {
+  label: string;
+  icon?: LucideIcon;
+  run: () => void | Promise<void>;
+}
+interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  actions?: ChatAction[];
+}
+
+interface AssistantSnapshot {
+  tab: TabId;
+  approvals: Approval[];
+  emails: Email[];
+  events: CalendarEvent[];
+  videos: Video[];
+  hoursSaved: number;
+}
+interface AssistantTools {
+  goTo: (t: TabId) => void;
+  route: (prompt: string) => Promise<void>;
+  approve: (id: string) => Promise<void>;
+}
+
+const TAB_HELP: Record<TabId, string> = {
+  command: "You're on the Command Center. Scroll sideways through the cards, or press A, E or R to approve, edit or reject the one in focus.",
+  inbox: "You're in the Inbox. Pick an email, then click a tone (Executive, Friendly, Direct, Follow-Up) to have me rewrite the reply.",
+  bookings: "You're in Bookings. Type a request into the concierge, like \"Hotel in Melbourne for 2 nights\", and I'll find three options you can book in one click.",
+  studio: "You're in the Video Studio. Select a project, pick a title, toggle the platforms and hit Schedule & Auto-Upload.",
+  integrations: "You're in Automations. Paste an API key, flip the toggle to connect, then hit Test to ping its webhook.",
+};
+
+const ASSISTANT_SUGGESTIONS = ["What needs my approval?", "Summarise my inbox", "What's on today?", "Book dinner for 4 in Sydney CBD", "How does this page work?"];
+
+function buildAssistantReply(input: string, s: AssistantSnapshot, t: AssistantTools): Omit<ChatMessage, "id" | "role"> {
+  const q = input.toLowerCase();
+  const pending = s.approvals.filter((a) => a.status === "pending");
+
+  if (/^(hi|hey|hello|yo)\b/.test(q)) {
+    return { text: `Hi Alex. You have ${pending.length} decisions waiting and ${s.emails.filter((e) => e.priority === "Urgent" && e.unread).length} urgent emails. What can I help with?` };
+  }
+  if (/help|how (does|do)|what can you|this page|where/.test(q)) {
+    return {
+      text: `${TAB_HELP[s.tab]}\n\nI can also:\n• tell you what's waiting on you\n• summarise your inbox or calendar\n• approve tasks for you\n• book travel and restaurants\n• draft emails`,
+    };
+  }
+  if (/flight|qf11|los angeles|lax/.test(q)) {
+    const f = pending.find((a) => a.kind === "travel");
+    if (!f) return { text: "Your flight request has already been handled. Nothing is waiting on you there." };
+    return {
+      text: `**${f.title}**\n${f.summary}\n${f.due ? `Heads up: ${f.due.toLowerCase()}.` : ""}`,
+      actions: [
+        { label: "Approve & book", icon: Check, run: () => t.approve(f.id) },
+        { label: "Show it", icon: ArrowUpRight, run: () => t.goTo("command") },
+      ],
+    };
+  }
+  if (/approv|pending|queue|decision|waiting|need.*me/.test(q)) {
+    if (!pending.length) return { text: "Nothing needs your approval right now. You're all caught up." };
+    const lines = pending.map((a, i) => `${i + 1}. ${a.title}${a.due ? ` (${a.due.toLowerCase()})` : ""}`).join("\n");
+    const top = pending.find((a) => a.due) ?? pending[0];
+    return {
+      text: `**${pending.length} tasks** need your sign-off:\n${lines}\n\nI'd start with "${top.title}".`,
+      actions: [
+        { label: `Approve "${top.title.slice(0, 28)}${top.title.length > 28 ? "…" : ""}"`, icon: Check, run: () => t.approve(top.id) },
+        { label: "Open queue", icon: ArrowUpRight, run: () => t.goTo("command") },
+      ],
+    };
+  }
+  if (/draft|write|reply to|email to|send .*email/.test(q)) {
+    return {
+      text: "I'll draft that and put it in your approval queue so you can check the wording before anything is sent.",
+      actions: [{ label: "Draft it", icon: Pencil, run: () => t.route(input) }],
+    };
+  }
+  if (/inbox|email|mail|unread|urgent/.test(q)) {
+    const urgent = s.emails.filter((e) => e.priority === "Urgent" && e.unread);
+    const reply = s.emails.filter((e) => e.priority === "Needs Reply" && !e.replied);
+    const lines = [...urgent, ...reply].slice(0, 4).map((e) => `• **${e.from}**: ${e.aiSummary}`).join("\n");
+    return {
+      text: `${urgent.length} urgent, ${reply.length} waiting on a reply.\n${lines || "Nothing pressing."}`,
+      actions: [{ label: "Open inbox", icon: Inbox, run: () => t.goTo("inbox") }],
+    };
+  }
+  if (/book|dinner|restaurant|hotel|car|uber|transfer|melbourne|travel/.test(q)) {
+    return {
+      text: "On it. I'll search vendors that fit your travel policy and show you three options to compare.",
+      actions: [{ label: "Find options", icon: Sparkles, run: () => t.route(input) }],
+    };
+  }
+  if (/today|calendar|schedule|meeting|agenda|week/.test(q)) {
+    const today = s.events.filter((e) => e.day === 2).sort((a, b) => a.start - b.start);
+    return {
+      text: `Today you have ${today.length} things:\n${today.map((e) => `• ${fmtHour(e.start)} ${e.title}${e.location ? `, ${e.location}` : ""}`).join("\n")}`,
+      actions: [{ label: "Open calendar", icon: CalendarDays, run: () => t.goTo("bookings") }],
+    };
+  }
+  if (/video|youtube|render|publish|upload|content/.test(q)) {
+    const lines = s.videos.map((v) => `• ${v.title}: ${v.stage}${v.stage === "Generating/Editing" ? ` (${v.progress}%)` : ""}`).join("\n");
+    return { text: `Here's your content pipeline:\n${lines}`, actions: [{ label: "Open Video Studio", icon: Clapperboard, run: () => t.goTo("studio") }] };
+  }
+  if (/saved|hours|time|productiv/.test(q)) {
+    return { text: `I've saved you **${s.hoursSaved.toFixed(1)} hours** this week, mostly on email triage, scheduling and invoice matching. That's 18% more than last week.` };
+  }
+  if (/api|integration|webhook|connect|stripe|slack|gmail/.test(q)) {
+    return { text: "Integrations live in Automations & API Hooks. Slack is the only one not connected yet. Add a webhook key there to turn it on.", actions: [{ label: "Open integrations", icon: Webhook, run: () => t.goTo("integrations") }] };
+  }
+  return {
+    text: "I'm not sure about that one yet. Try asking what needs your approval, for a summary of your inbox or calendar, or to book something.",
+  };
+}
+
+/** Renders **bold** segments; newlines are kept by whitespace-pre-line. */
+function RichText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+        part.startsWith("**") && part.endsWith("**") ? (
+          <strong key={i} className="font-semibold text-zinc-50">
+            {part.slice(2, -2)}
+          </strong>
+        ) : (
+          <span key={i}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+function MeridianAssistant({ tab, hoursSaved, drawerOpen, onRoute }: { tab: TabId; hoursSaved: number; drawerOpen: boolean; onRoute: (p: string) => Promise<void> }) {
+  const { approvals, setApprovals, emails, events, videos, goTo, log, toast, notify, addHoursSaved } = useShell();
+  const [open, setOpen] = useState(false);
+  const [unread, setUnread] = useState(true);
+  const [input, setInput] = useState("");
+  const [typing, setTyping] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: "m0",
+      role: "assistant",
+      text: "Hi Alex, I'm Meridian. Your flight fare hold expires in 6 hours, and Sarah Jenkins needs the term sheet by Friday. Ask me anything, or tap a suggestion below.",
+    },
+  ]);
+  const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const streamRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, typing]);
+  useEffect(() => () => void (streamRef.current && window.clearInterval(streamRef.current)), []);
+  useEffect(() => {
+    if (!open) return;
+    inputRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const say = (text: string) => setMessages((m) => [...m, { id: uid("m"), role: "assistant", text }]);
+
+  const tools: AssistantTools = {
+    goTo: (t) => {
+      goTo(t);
+      if (window.innerWidth < 640) setOpen(false);
+    },
+    route: async (p) => {
+      if (window.innerWidth < 640) setOpen(false);
+      await onRoute(p);
+    },
+    approve: async (id) => {
+      const a = approvals.find((x) => x.id === id);
+      if (!a || a.status !== "pending") return say("That one has already been handled.");
+      setApprovals((as) => as.map((x) => (x.id === id ? { ...x, status: "executing" } : x)));
+      log(`Executing ${a.id} from assistant: ${a.title}`, "action");
+      const res = await meridianApi.executeApproval(id);
+      setApprovals((as) => as.map((x) => (x.id === id ? { ...x, status: "approved" } : x)));
+      addHoursSaved(0.6);
+      log(`${res.executionId} completed · ${a.title}`, "success");
+      notify(`Executed: ${a.title}`, "command");
+      toast("Approved & executed", a.title, "success");
+      say(`Done. "${a.title}" is executed.`);
+    },
+  };
+
+  const send = async (raw?: string) => {
+    const text = (raw ?? input).trim();
+    if (!text || typing) return;
+    setInput("");
+    setMessages((m) => [...m, { id: uid("m"), role: "user", text }]);
+    setTyping(true);
+    await sleep(800); // simulated model latency
+    const reply = buildAssistantReply(text, { tab, approvals, emails, events, videos, hoursSaved }, tools);
+    const id = uid("m");
+    setTyping(false);
+    setMessages((m) => [...m, { id, role: "assistant", text: "" }]);
+    // Simulated token streaming
+    let i = 0;
+    if (streamRef.current) window.clearInterval(streamRef.current);
+    streamRef.current = window.setInterval(() => {
+      i += 3;
+      const done = i >= reply.text.length;
+      setMessages((m) => m.map((x) => (x.id === id ? { ...x, text: reply.text.slice(0, i), actions: done ? reply.actions : undefined } : x)));
+      if (done && streamRef.current) {
+        window.clearInterval(streamRef.current);
+        streamRef.current = null;
+      }
+    }, 14);
+  };
+
+  const reset = () => {
+    setMessages([{ id: uid("m"), role: "assistant", text: "Fresh start. What do you need?" }]);
+  };
+
+  const pendingCount = approvals.filter((a) => a.status === "pending").length;
+
+  return (
+    <>
+      {/* Panel */}
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Meridian assistant"
+          className={cx(
+            "mrd-pop fixed inset-x-3 bottom-3 z-[66] flex h-[min(600px,calc(100dvh-1.5rem))] flex-col overflow-hidden rounded-2xl border border-white/[.08] bg-[#111113]/95 shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)] backdrop-blur-xl sm:inset-x-auto sm:right-5 sm:bottom-24 sm:h-[min(600px,calc(100dvh-8rem))] sm:w-[380px]",
+            drawerOpen && "xl:right-[360px]",
+          )}
+        >
+          <div className="flex items-center gap-3 border-b border-white/[.06] px-4 py-3">
+            <MeridianLogo />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-zinc-50">Meridian Assistant</p>
+              <p className="flex items-center gap-1.5 text-xs text-emerald-400">
+                <span className="size-1.5 rounded-full bg-emerald-400" /> Online · sees your whole workspace
+              </p>
+            </div>
+            <button onClick={reset} className="grid size-8 place-items-center rounded-lg text-zinc-400 hover:bg-white/[.06] hover:text-zinc-100" aria-label="Start a new chat" title="New chat">
+              <RotateCcw className="size-4" />
+            </button>
+            <button onClick={() => setOpen(false)} className="grid size-8 place-items-center rounded-lg text-zinc-400 hover:bg-white/[.06] hover:text-zinc-100" aria-label="Minimise assistant">
+              <Minus className="size-4" />
+            </button>
+          </div>
+
+          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+            {messages.map((m) =>
+              m.role === "user" ? (
+                <div key={m.id} className="mrd-in flex justify-end">
+                  <p className="max-w-[85%] rounded-2xl rounded-br-md bg-indigo-500 px-3.5 py-2 text-sm leading-relaxed whitespace-pre-line text-white">{m.text}</p>
+                </div>
+              ) : (
+                <div key={m.id} className="mrd-in flex gap-2.5">
+                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-indigo-500/15 text-indigo-300">
+                    <Sparkles className="size-3" />
+                  </span>
+                  <div className="min-w-0 max-w-[88%]">
+                    <div className="rounded-2xl rounded-tl-md bg-white/[.05] px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line text-zinc-300">
+                      <RichText text={m.text} />
+                    </div>
+                    {m.actions && (
+                      <div className="mrd-in mt-2 flex flex-wrap gap-1.5">
+                        {m.actions.map((a) => (
+                          <button
+                            key={a.label}
+                            onClick={() => a.run()}
+                            className="flex items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1.5 text-xs font-medium text-indigo-200 transition-colors hover:bg-indigo-500/20"
+                          >
+                            {a.icon && <a.icon className="size-3.5" />}
+                            {a.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ),
+            )}
+            {typing && (
+              <div className="mrd-in flex items-center gap-2.5">
+                <span className="grid size-6 place-items-center rounded-full bg-indigo-500/15 text-indigo-300">
+                  <Sparkles className="size-3" />
+                </span>
+                <span className="flex gap-1 rounded-2xl bg-white/[.05] px-3.5 py-3">
+                  {[0, 1, 2].map((i) => (
+                    <span key={i} className="size-1.5 animate-bounce rounded-full bg-zinc-400" style={{ animationDelay: `${i * 120}ms` }} />
+                  ))}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {messages.length < 3 && (
+            <div className="flex gap-1.5 overflow-x-auto px-4 pb-2">
+              {ASSISTANT_SUGGESTIONS.map((s) => (
+                <button key={s} onClick={() => send(s)} className="shrink-0 rounded-full border border-white/[.08] px-3 py-1.5 text-xs text-zinc-300 transition-colors hover:border-white/[.16] hover:text-zinc-50">
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send();
+            }}
+            className="border-t border-white/[.06] p-3"
+          >
+            <div className="flex items-end gap-2 rounded-xl border border-white/[.08] bg-[#0d0d10] p-1.5 pl-3 focus-within:border-indigo-500/50">
+              <textarea
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    send();
+                  }
+                }}
+                rows={1}
+                placeholder="Ask Meridian…"
+                aria-label="Message Meridian"
+                className="max-h-28 min-h-[34px] flex-1 resize-none bg-transparent py-1.5 text-base text-zinc-100 placeholder:text-zinc-500 focus:outline-none sm:text-sm"
+              />
+              <button type="submit" disabled={!input.trim() || typing} aria-label="Send message" className="grid size-9 shrink-0 place-items-center rounded-lg bg-indigo-500 text-white transition-colors hover:bg-indigo-400 disabled:bg-white/[.06] disabled:text-zinc-500">
+                <ArrowUp className="size-4" />
+              </button>
+            </div>
+            <p className="mt-1.5 text-center text-[11px] text-zinc-500">Meridian asks before it sends, pays or books anything.</p>
+          </form>
+        </div>
+      )}
+
+      {/* Floating button */}
+      <button
+        onClick={() => {
+          setOpen((o) => !o);
+          setUnread(false);
+        }}
+        aria-label={open ? "Close Meridian assistant" : "Open Meridian assistant"}
+        aria-expanded={open}
+        className={cx(
+          "fixed right-5 bottom-5 z-[66] grid size-14 place-items-center rounded-full bg-indigo-500 text-white shadow-[0_12px_32px_-8px_rgba(99,102,241,.8),inset_0_1px_0_rgba(255,255,255,.25)] transition-all duration-200 hover:scale-105 hover:bg-indigo-400 active:scale-95",
+          drawerOpen && "xl:right-[360px]",
+          open && "max-sm:hidden",
+        )}
+      >
+        {open ? <X className="size-6" /> : <MessageCircle className="size-6" />}
+        {!open && unread && (
+          <span className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-[#09090b] bg-rose-500 px-1 text-[10px] font-bold">
+            {Math.min(pendingCount, 9) || 1}
+          </span>
+        )}
+      </button>
+    </>
+  );
+}
+
+/* ============================================================================
  * 7. ROOT COMPONENT
  * ========================================================================== */
 
@@ -3020,6 +3393,7 @@ export default function MeridianOS() {
         <LiveActivityDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} logs={logs} paused={paused} setPaused={setPaused} />
       </div>
 
+      <MeridianAssistant tab={tab} hoursSaved={hoursSaved} drawerOpen={drawerOpen} onRoute={routePrompt} />
       <ToastStack toasts={toasts} dismiss={dismissToast} />
     </Shell.Provider>
   );
