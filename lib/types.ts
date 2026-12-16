@@ -1,4 +1,4 @@
-export type ClinicType = "dental" | "medspa";
+export type ClinicType = "dental" | "medspa" | "other";
 
 export interface TaskGroup {
   title: string;

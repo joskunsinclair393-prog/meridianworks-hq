@@ -9,6 +9,27 @@ import type { ClinicResult } from "@/lib/types";
 export default function Home() {
   const [input, setInput] = useState("");
   const [result, setResult] = useState<ClinicResult | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function handleGenerate() {
+    const description = input.trim();
+    if (!description) return;
+    setLoading(true);
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ description }),
+      });
+      if (!res.ok) throw new Error("api failed");
+      setResult((await res.json()) as ClinicResult);
+    } catch {
+      // No key yet, offline, or API trouble: fall back to the built-in mock.
+      setResult(generateClinic(description));
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-12 sm:py-20">
@@ -24,7 +45,7 @@ export default function Home() {
         className="mt-8"
         onSubmit={(e) => {
           e.preventDefault();
-          if (input.trim()) setResult(generateClinic(input));
+          handleGenerate();
         }}
       >
         <textarea
@@ -36,10 +57,10 @@ export default function Home() {
         />
         <button
           type="submit"
-          disabled={!input.trim()}
+          disabled={!input.trim() || loading}
           className="mt-3 rounded-xl bg-teal-600 px-6 py-3 font-semibold text-white transition hover:bg-teal-700 disabled:opacity-40"
         >
-          Generate
+          {loading ? "Generating…" : "Generate"}
         </button>
       </form>
 
