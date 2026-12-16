@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Ghost from "@/components/Ghost";
 import { SHOPS } from "./data";
 import { EXTRAS } from "./extras";
 
@@ -115,7 +116,7 @@ export default function Scroller() {
               <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
               <span className="ml-3 truncate text-sm text-ink/60">{shop.name}</span>
               <span className="ml-auto flex items-center gap-1.5 text-xs font-medium text-mint">
-                <span className="h-2 w-2 rounded-full bg-mint motion-safe:animate-pulse" />
+                <Ghost size={18} glow={false} />
                 Meridian is working
               </span>
             </div>

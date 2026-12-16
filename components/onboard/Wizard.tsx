@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { APPROVALS, JOBS, KINDS, TONES, buildPlan, describe, type Answers, type Group } from "@/lib/plan";
+import Ghost from "@/components/Ghost";
 import { AutonomyMeter, Mark, TONE_SAMPLES, ui } from "./visuals";
 
 type Step =
@@ -158,8 +159,9 @@ function WizardForm() {
     return (
       <main className={shell + " flex items-center justify-center px-5"}>
         <div className="rounded-3xl bg-panel p-10 text-center text-ink ring-1 ring-white/10 shadow-2xl shadow-black/50">
+          <Ghost mood="thinking" size={96} className="mx-auto mb-6" />
           <p className="font-[family-name:var(--font-display)] text-2xl font-bold">Building your plan…</p>
-          <p className="mt-2 text-ink/70" aria-live="polite">Working out what your AI employee will handle for {a.name}.</p>
+          <p className="mt-2 text-ink/70" aria-live="polite">Working out what your AI employee will handle for {a.name.trim().replace(/\.+$/, "")}.</p>
         </div>
       </main>
     );
@@ -177,9 +179,10 @@ function WizardForm() {
     return (
       <main className={shell + " px-5 py-10 sm:py-16"}>
         <div className="mx-auto max-w-4xl">
-          <Link href="/" className="font-[family-name:var(--font-display)] text-xl font-bold">Meridian</Link>
-          <h1 className="mt-10 font-[family-name:var(--font-display)] text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
-            Here&apos;s your AI employee for {a.name}.
+          <Link href="/" className="flex w-fit items-center gap-2 font-[family-name:var(--font-display)] text-xl font-bold"><Ghost size={28} float={false} />Meridian</Link>
+          <Ghost mood="happy" size={88} className="mt-10" />
+          <h1 className="mt-6 font-[family-name:var(--font-display)] text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
+            Here&apos;s your AI employee for {a.name.trim().replace(/\.+$/, "")}.
           </h1>
 
           <dl className="mt-8 grid gap-px overflow-hidden rounded-2xl bg-ink/10 text-ink ring-1 ring-white/10 sm:grid-cols-2">
@@ -240,7 +243,7 @@ function WizardForm() {
   return (
     <main className={shell + " flex flex-col px-5 pb-10 pt-6"}>
       <header className="mx-auto flex w-full max-w-3xl items-center justify-between">
-        <Link href="/" className="font-[family-name:var(--font-display)] text-xl font-bold">Meridian</Link>
+        <Link href="/" className="flex w-fit items-center gap-2 font-[family-name:var(--font-display)] text-xl font-bold"><Ghost size={28} float={false} />Meridian</Link>
         <span className="text-sm font-medium text-white/70">{i + 1} of {STEPS.length}</span>
       </header>
       <div className="mx-auto mt-4 flex w-full max-w-3xl gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={i + 1} aria-label="Progress">

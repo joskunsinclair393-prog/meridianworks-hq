@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Ghost from "@/components/Ghost";
 
 type Msg =
   | { id: number; from: "user" | "bot"; kind: "text"; text: string }
@@ -117,7 +118,7 @@ export default function ChatWidget({ clinic = "Bright Smile Dental" }: { clinic?
         onClick={() => setOpen(true)}
         className="fixed bottom-5 right-5 flex items-center gap-2 btn-glow rounded-full px-5 py-3 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
       >
-        <span className="h-2 w-2 rounded-full bg-white" />
+        <Ghost size={26} float={false} />
         Chat with us
       </button>
     );
@@ -129,7 +130,11 @@ export default function ChatWidget({ clinic = "Bright Smile Dental" }: { clinic?
       className="fixed inset-x-0 bottom-0 ui-dark flex max-h-[85vh] flex-col overflow-hidden rounded-t-2xl bg-panel text-ink shadow-2xl ring-1 ring-ink/10 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[600px] sm:w-[380px] sm:rounded-2xl"
     >
       <header className="flex items-center justify-between bg-night px-5 py-4 text-white">
-        <div>
+        <div className="flex items-center gap-3">
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-white/[0.06] ring-1 ring-white/15">
+            <Ghost size={30} />
+          </span>
+          <div>
           <p className="font-[family-name:var(--font-display)] text-lg font-semibold leading-tight">
             {clinic}
           </p>
@@ -137,6 +142,7 @@ export default function ChatWidget({ clinic = "Bright Smile Dental" }: { clinic?
             <span className="h-2 w-2 rounded-full bg-mint" />
             Front desk, replies in seconds
           </p>
+          </div>
         </div>
         <button
           onClick={() => setOpen(false)}

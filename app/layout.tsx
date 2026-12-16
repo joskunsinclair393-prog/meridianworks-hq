@@ -13,8 +13,8 @@ const body = Figtree({
 });
 
 export const metadata: Metadata = {
-  title: "Meridian – AI employee for clinics",
-  description: "An AI employee that runs the business side of your clinic.",
+  title: "Meridian – an AI employee for your shop",
+  description: "Meridian answers your customers, works your inbox and posts your videos, so you can run the shop.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

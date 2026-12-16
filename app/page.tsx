@@ -2,6 +2,7 @@ import Link from "next/link";
 import Nav from "@/components/landing/Nav";
 import Scroller from "@/components/landing/Scroller";
 import Details from "@/components/landing/Details";
+import Ghost from "@/components/Ghost";
 
 export default function Home() {
   return (
@@ -18,7 +19,10 @@ export default function Home() {
         <p className="mt-10 text-sm text-white/60">Scroll to follow it through a day.</p>
         <div className="absolute inset-x-0 bottom-[14%]" aria-hidden>
           <div className="relative h-px bg-white/20">
-            <span className="absolute right-[14%] top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-sun shadow-[0_0_48px_12px_rgba(255,255,255,0.45)]" />
+            <span className="absolute right-[24%] bottom-6 translate-x-1/2 sm:right-[14%]">
+              <Ghost mood="wave" size={110} className="sm:h-[150px] sm:w-[150px]" />
+            </span>
+            <span className="absolute right-[24%] sm:right-[14%] top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-sun shadow-[0_0_48px_12px_rgba(255,255,255,0.45)]" />
           </div>
         </div>
       </section>
