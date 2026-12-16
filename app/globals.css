@@ -10,10 +10,10 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
-  --color-ink: #10243a;
-  --color-chalk: #f3f6f5;
-  --color-mint: #14917f;
-  --color-amber: #f0a04b;
+  --color-ink: #0b1220;
+  --color-chalk: #eaf3fd;
+  --color-mint: #2563d9;
+  --color-amber: #f5b13d;
 }
 
 @media (prefers-color-scheme: dark) {

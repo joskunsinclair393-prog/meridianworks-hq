@@ -87,10 +87,10 @@ export default function Scroller() {
                     (scene === i ? "opacity-100" : "pointer-events-none opacity-0")
                   }
                 >
-                  <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.05] text-ink sm:text-5xl">
+                  <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl">
                     {sc.title}
                   </h2>
-                  <p className="mt-3 max-w-md text-base leading-relaxed text-ink/70 sm:text-lg">{sc.body}</p>
+                  <p className="mt-3 max-w-md text-base leading-relaxed text-ink/85 sm:text-lg">{sc.body}</p>
                 </div>
               ))}
             </div>
@@ -98,7 +98,7 @@ export default function Scroller() {
               {[0, 1, 2].map((i) => (
                 <span
                   key={i}
-                  className={"h-1.5 rounded-full transition-all " + (scene === i ? "w-10 bg-mint" : "w-4 bg-ink/15")}
+                  className={"h-1.5 rounded-full transition-all " + (scene === i ? "w-10 bg-mint" : "w-4 bg-white/60")}
                 />
               ))}
             </div>
@@ -131,7 +131,7 @@ export default function Scroller() {
             </Pane>
           </div>
         </div>
-        <p className="mx-auto mt-4 w-full max-w-6xl text-xs text-ink/50">
+        <p className="mx-auto mt-4 w-full max-w-6xl text-xs text-ink/70">
           Example only: these messages and videos are made up to show how it works.
         </p>
       </div>
