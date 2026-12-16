@@ -28,3 +28,8 @@ body {
   color: var(--foreground);
   font-family: var(--font-body), system-ui, sans-serif;
 }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
