@@ -32,7 +32,7 @@ export default function Home() {
           No website yet? I&apos;ll build one.
         </h2>
         <PuffSays mood="happy" size={64} className="mt-8" bubbleClassName="max-w-md">
-          Here&apos;s how I&apos;d build a shop that sells headphones. Keep scrolling.
+          Here&apos;s how I&apos;d build a shop that resells used Apple gear. Keep scrolling.
         </PuffSays>
       </section>
 
