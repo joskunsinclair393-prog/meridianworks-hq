@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { APPROVALS, JOBS, KINDS, TONES, buildPlan, describe, type Answers, type Group } from "@/lib/plan";
+import { ApprovalDiagram, Check, ICONS, TONE_SAMPLES } from "./visuals";
 
 type Step =
   | { id: "name" | "city"; q: string; hint: string; type: "text"; placeholder: string }
@@ -184,13 +185,19 @@ export default function Wizard() {
     "w-full rounded-2xl px-5 py-3.5 text-left font-medium ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint " +
     (on ? "bg-ink text-on-ink ring-ink" : "bg-panel ring-ink/15 hover:ring-ink/50");
 
+  const tile = (on: boolean) =>
+    "relative flex h-full flex-col rounded-2xl p-4 text-left ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint motion-safe:hover:-translate-y-0.5 " +
+    (on ? "bg-ink text-on-ink ring-ink shadow-[0_0_24px_rgba(255,255,255,0.18)]" : "bg-panel ring-ink/15 hover:ring-ink/50");
+  const iconWrap = (on: boolean) =>
+    "grid h-12 w-12 place-items-center rounded-xl " + (on ? "bg-on-ink/10" : "bg-chalk");
+
   return (
     <main className={shell + " flex flex-col px-5 pb-10 pt-6"}>
-      <header className="mx-auto flex w-full max-w-xl items-center justify-between">
+      <header className="mx-auto flex w-full max-w-3xl items-center justify-between">
         <Link href="/" className="font-[family-name:var(--font-display)] text-xl font-bold">Meridian</Link>
         <span className="text-sm font-medium text-white/70">{i + 1} of {STEPS.length}</span>
       </header>
-      <div className="mx-auto mt-4 flex w-full max-w-xl gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={i + 1} aria-label="Progress">
+      <div className="mx-auto mt-4 flex w-full max-w-3xl gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={i + 1} aria-label="Progress">
         {STEPS.map((s, n) => (
           <span key={s.id} className={"h-1.5 flex-1 rounded-full " + (n <= i ? "bg-sun" : "bg-white/20")} />
         ))}
@@ -199,7 +206,7 @@ export default function Wizard() {
       <form
         key={step.id}
         onSubmit={(e) => { e.preventDefault(); next(); }}
-        className="mx-auto mt-8 w-full max-w-xl flex-1 motion-safe:animate-[rise_0.25s_ease-out]"
+        className="mx-auto mt-8 w-full max-w-3xl flex-1 motion-safe:animate-[rise_0.25s_ease-out]"
       >
         <div className="rounded-3xl bg-panel p-6 text-ink shadow-2xl shadow-black/50 ring-1 ring-white/10 sm:p-9">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{step.q}</h1>
@@ -241,27 +248,58 @@ export default function Wizard() {
                 </button>
               </>
             )}
-            {step.type === "choice" &&
-              step.options.map((o) => (
-                <button type="button" key={o} aria-pressed={a[step.id] === o} onClick={() => { setA({ ...a, [step.id]: o }); setError(""); }} className={choiceBtn(a[step.id] === o)}>
-                  {o}
-                </button>
-              ))}
-            {step.type === "multi" &&
-              step.options.map((o) => {
-                const on = a.jobs.includes(o);
-                return (
-                  <button
-                    type="button"
-                    key={o}
-                    aria-pressed={on}
-                    onClick={() => { setA({ ...a, jobs: on ? a.jobs.filter((j) => j !== o) : [...a.jobs, o] }); setError(""); }}
-                    className={choiceBtn(on)}
-                  >
-                    {o}
-                  </button>
-                );
-              })}
+            {step.type === "choice" && (
+              <div className={"grid gap-3 " + (step.id === "kind" ? "grid-cols-2 sm:grid-cols-4" : "sm:grid-cols-3")}>
+                {step.options.map((o) => {
+                  const on = a[step.id] === o;
+                  return (
+                    <button type="button" key={o} aria-pressed={on} onClick={() => { setA({ ...a, [step.id]: o }); setError(""); }} className={tile(on)}>
+                      {step.id === "kind" && (
+                        <>
+                          <span className={iconWrap(on)}>{ICONS[o]}</span>
+                          <span className="mt-3 block text-sm font-semibold leading-snug">{o}</span>
+                        </>
+                      )}
+                      {step.id === "tone" && (
+                        <>
+                          <span className="block pr-7 text-sm font-semibold">{o}</span>
+                          <span className={"mt-3 block rounded-2xl rounded-bl-sm px-3 py-2 text-sm leading-snug " + (on ? "bg-on-ink/10" : "bg-chalk")}>
+                            {TONE_SAMPLES[o]}
+                          </span>
+                        </>
+                      )}
+                      {step.id === "approval" && (
+                        <>
+                          <span className="block pr-7 text-sm font-semibold leading-snug">{o}</span>
+                          <ApprovalDiagram option={o} />
+                        </>
+                      )}
+                      {on && <Check />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {step.type === "multi" && (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {step.options.map((o) => {
+                  const on = a.jobs.includes(o);
+                  return (
+                    <button
+                      type="button"
+                      key={o}
+                      aria-pressed={on}
+                      onClick={() => { setA({ ...a, jobs: on ? a.jobs.filter((j) => j !== o) : [...a.jobs, o] }); setError(""); }}
+                      className={tile(on)}
+                    >
+                      <span className={iconWrap(on)}>{ICONS[o]}</span>
+                      <span className="mt-3 block text-sm font-semibold leading-snug">{o}</span>
+                      {on && <Check />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <p role="alert" className="mt-3 min-h-6 text-sm font-semibold text-white">{error}</p>
