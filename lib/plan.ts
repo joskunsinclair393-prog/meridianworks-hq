@@ -14,7 +14,7 @@ export interface Group {
   items: string[];
 }
 
-export const KINDS = ["Bakery or café", "Bike or repair shop", "Florist", "Dental clinic", "Salon or spa", "Retail shop", "Fitness or studio", "Something else"];
+export const KINDS = ["Bakery or café", "Bike or repair shop", "Florist", "Health clinic", "Salon or spa", "Retail shop", "Fitness or studio", "Something else"];
 
 export const JOBS = [
   "Answer customer messages",

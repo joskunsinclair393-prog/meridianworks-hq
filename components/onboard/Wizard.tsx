@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { APPROVALS, JOBS, KINDS, TONES, buildPlan, describe, type Answers, type Group } from "@/lib/plan";
-import { ApprovalDiagram, Check, ICONS, TONE_SAMPLES } from "./visuals";
+import { AutonomyMeter, Mark, TONE_SAMPLES, ui } from "./visuals";
 
 type Step =
   | { id: "name" | "city"; q: string; hint: string; type: "text"; placeholder: string }
@@ -186,10 +186,13 @@ export default function Wizard() {
     (on ? "bg-ink text-on-ink ring-ink" : "bg-panel ring-ink/15 hover:ring-ink/50");
 
   const tile = (on: boolean) =>
-    "relative flex h-full flex-col rounded-2xl p-4 text-left ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint motion-safe:hover:-translate-y-0.5 " +
-    (on ? "bg-ink text-on-ink ring-ink shadow-[0_0_24px_rgba(255,255,255,0.18)]" : "bg-panel ring-ink/15 hover:ring-ink/50");
+    "relative flex h-full flex-col rounded-2xl text-left ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint " +
+    (on ? "bg-ink text-on-ink ring-ink shadow-[0_0_28px_rgba(255,255,255,0.16)]" : "bg-panel ring-ink/12 hover:bg-chalk/60 hover:ring-ink/35");
   const iconWrap = (on: boolean) =>
-    "grid h-12 w-12 place-items-center rounded-xl " + (on ? "bg-on-ink/10" : "bg-chalk");
+    "grid h-11 w-11 shrink-0 place-items-center rounded-xl transition " + (on ? "bg-on-ink text-ink" : "bg-chalk text-ink");
+  const sub = (on: boolean) => (on ? "text-on-ink/60" : "text-ink/55");
+  const bubble = (on: boolean) => (on ? "bg-on-ink/10" : "bg-chalk");
+  const pick = (id: "kind" | "tone" | "approval", o: string) => { setA({ ...a, [id]: o }); setError(""); };
 
   return (
     <main className={shell + " flex flex-col px-5 pb-10 pt-6"}>
@@ -212,7 +215,7 @@ export default function Wizard() {
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{step.q}</h1>
           <p className="mt-2 text-ink/70">{step.hint}</p>
 
-          <div className="mt-6 space-y-2.5">
+          <div className="mt-7 space-y-2.5">
             {step.type === "text" && (
               <input
                 ref={inputRef}
@@ -248,53 +251,80 @@ export default function Wizard() {
                 </button>
               </>
             )}
-            {step.type === "choice" && (
-              <div className={"grid gap-3 " + (step.id === "kind" ? "grid-cols-2 sm:grid-cols-4" : "sm:grid-cols-3")}>
+            {step.type === "choice" && step.id === "kind" && (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {step.options.map((o) => {
-                  const on = a[step.id] === o;
+                  const on = a.kind === o, m = ui(o);
                   return (
-                    <button type="button" key={o} aria-pressed={on} onClick={() => { setA({ ...a, [step.id]: o }); setError(""); }} className={tile(on)}>
-                      {step.id === "kind" && (
-                        <>
-                          <span className={iconWrap(on)}>{ICONS[o]}</span>
-                          <span className="mt-3 block text-sm font-semibold leading-snug">{o}</span>
-                        </>
-                      )}
-                      {step.id === "tone" && (
-                        <>
-                          <span className="block pr-7 text-sm font-semibold">{o}</span>
-                          <span className={"mt-3 block rounded-2xl rounded-bl-sm px-3 py-2 text-sm leading-snug " + (on ? "bg-on-ink/10" : "bg-chalk")}>
-                            {TONE_SAMPLES[o]}
-                          </span>
-                        </>
-                      )}
-                      {step.id === "approval" && (
-                        <>
-                          <span className="block pr-7 text-sm font-semibold leading-snug">{o}</span>
-                          <ApprovalDiagram option={o} />
-                        </>
-                      )}
-                      {on && <Check />}
+                    <button type="button" key={o} aria-pressed={on} onClick={() => pick("kind", o)} className={tile(on) + " min-h-36 p-4"}>
+                      <span className="flex items-start justify-between">
+                        <span className={iconWrap(on)}>{m.icon}</span>
+                        <Mark on={on} />
+                      </span>
+                      <span className="mt-4 font-semibold leading-tight">{m.label}</span>
+                      <span className={"mt-1 text-xs leading-snug " + sub(on)}>{m.sub}</span>
                     </button>
                   );
                 })}
               </div>
             )}
             {step.type === "multi" && (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="grid gap-2.5 sm:grid-cols-2">
                 {step.options.map((o) => {
-                  const on = a.jobs.includes(o);
+                  const on = a.jobs.includes(o), m = ui(o);
                   return (
                     <button
                       type="button"
                       key={o}
                       aria-pressed={on}
                       onClick={() => { setA({ ...a, jobs: on ? a.jobs.filter((j) => j !== o) : [...a.jobs, o] }); setError(""); }}
-                      className={tile(on)}
+                      className={tile(on) + " flex-row items-center gap-3.5 p-3.5"}
                     >
-                      <span className={iconWrap(on)}>{ICONS[o]}</span>
-                      <span className="mt-3 block text-sm font-semibold leading-snug">{o}</span>
-                      {on && <Check />}
+                      <span className={iconWrap(on)}>{m.icon}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold leading-tight">{m.label}</span>
+                        <span className={"mt-0.5 block text-xs leading-snug " + sub(on)}>{m.sub}</span>
+                      </span>
+                      <Mark on={on} multi />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {step.type === "choice" && step.id === "tone" && (
+              <div className="grid gap-3 sm:grid-cols-3">
+                {step.options.map((o) => {
+                  const on = a.tone === o, m = ui(o);
+                  return (
+                    <button type="button" key={o} aria-pressed={on} onClick={() => pick("tone", o)} className={tile(on) + " p-4"}>
+                      <span className="flex items-start justify-between gap-3">
+                        <span>
+                          <span className="block font-semibold leading-tight">{m.label}</span>
+                          <span className={"mt-0.5 block text-xs " + sub(on)}>{m.sub}</span>
+                        </span>
+                        <Mark on={on} />
+                      </span>
+                      <span aria-hidden="true" className="mt-4 flex flex-col gap-1.5 text-[13px] leading-snug">
+                        <span className={"self-start rounded-2xl rounded-bl-md px-3 py-1.5 " + bubble(on)}>Open on Sunday?</span>
+                        <span className={"self-end rounded-2xl rounded-br-md px-3 py-1.5 " + (on ? "bg-on-ink text-ink" : "bg-ink text-on-ink")}>{TONE_SAMPLES[o]}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {step.type === "choice" && step.id === "approval" && (
+              <div className="grid gap-3 sm:grid-cols-3">
+                {step.options.map((o) => {
+                  const on = a.approval === o, m = ui(o);
+                  return (
+                    <button type="button" key={o} aria-pressed={on} onClick={() => pick("approval", o)} className={tile(on) + " p-4 sm:min-h-44"}>
+                      <span className="flex items-start justify-between gap-3">
+                        <span className="font-semibold leading-tight">{m.label}</span>
+                        <Mark on={on} />
+                      </span>
+                      <span className={"mt-1.5 text-xs leading-snug " + sub(on)}>{m.sub}</span>
+                      <AutonomyMeter option={o} />
                     </button>
                   );
                 })}
