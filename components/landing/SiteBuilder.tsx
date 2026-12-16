@@ -2,40 +2,49 @@
 
 import { useEffect, useRef, useState } from "react";
 import Ghost, { type GhostMood } from "@/components/Ghost";
-import GolfBall from "./GolfBall";
+import Headphones from "./Headphones";
+import { PHOTOS } from "./photos";
 
 const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
 const typed = (s: string, f: number) => s.slice(0, Math.round(s.length * f));
 
-const SHOP = "Dimple Lab";
-const DOMAIN = "dimplelab.shop";
+const SHOP = "Lowkey Audio";
+const DOMAIN = "lowkeyaudio.shop";
 
 const STEPS: { title: string; say: string; done?: string; mood: GhostMood }[] = [
   { title: "You tell me what you sell.", say: "Three quick questions and I have what I need.", mood: "calm" },
   { title: "I plan the pages.", say: "A clear homepage, your products, a designer and a checkout.", mood: "thinking" },
   { title: "I write and design it.", say: "Your words, your look. Black and white, like you asked.", mood: "happy" },
   { title: "I add your products.", say: "Every product gets a photo, a price and a short description.", mood: "calm" },
-  { title: "Customers design their own.", say: "They type a name, pick a color and see it on the ball.", mood: "happy" },
+  { title: "Customers make it theirs.", say: "They pick a finish, type an engraving and see it right away.", mood: "happy" },
   { title: "Then I launch it.", say: "Checking every page on phones and computers…", done: "You're live, and the first order is in!", mood: "wave" },
 ];
 const N = STEPS.length;
 
 const CHAT: { from: "you" | "puff"; text: string }[] = [
-  { from: "you", text: "I print custom golf balls. Names, logos, team gifts. Can you make me a website?" },
+  { from: "you", text: "I design my own headphones. Over-ear and earbuds, and you can get them engraved. Can you make me a website?" },
   { from: "puff", text: "Sure! What's the shop called?" },
-  { from: "you", text: "Dimple Lab" },
-  { from: "puff", text: "What does a dozen start at?" },
-  { from: "you", text: "$39" },
+  { from: "you", text: "Lowkey Audio" },
+  { from: "puff", text: "What do they cost?" },
+  { from: "you", text: "$79 to $189" },
   { from: "puff", text: "And how should it look?" },
   { from: "you", text: "Clean. Black and white." },
 ];
 
-const PRODUCTS = [
-  { name: "Personal dozen", price: "$39", text: "SAM" },
-  { name: "Team logo pack", price: "from $120", text: "CLUB" },
-  { name: "Gift box of 3", price: "$19", text: "DAD" },
+const PRODUCTS: { name: string; price: string; photo: keyof typeof PHOTOS; finish: "black" | "silver" | "white" }[] = [
+  { name: "Studio over-ear", price: "$189", photo: "studio", finish: "black" },
+  { name: "Everyday wireless", price: "$129", photo: "everyday", finish: "silver" },
+  { name: "Travel earbuds", price: "$79", photo: "earbuds", finish: "white" },
 ];
+
+// A real photo when one is in place, otherwise the drawn stand-in.
+function Shot({ id, alt, fallback, className = "" }: { id: keyof typeof PHOTOS; alt: string; fallback: React.ReactNode; className?: string }) {
+  const src = PHOTOS[id];
+  if (!src) return <div className={"grid place-items-center " + className}>{fallback}</div>;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt={alt} loading="lazy" className={"object-cover grayscale " + className} />;
+}
 
 // Where the site preview scrolls to for each step (px from the top of the mini site).
 const FOCUS = [0, 0, 0, 250, 400, 0];
@@ -183,9 +192,9 @@ function MiniSite({ step, f, live }: { step: number; f: number; live: boolean })
   const heroText = step > 2 ? 1 : step === 2 ? seg(f, 0.1, 0.7) : 0;
   const products = step > 3 ? 3 : step === 3 ? [0.15, 0.4, 0.65].filter((t) => f > t).length : 0;
   const custom = step > 4 || (step === 4 && f > 0.05);
-  const name = step > 4 ? "BIRDIE" : step === 4 ? typed("BIRDIE", seg(f, 0.2, 0.6)) : "";
-  const color = step === 4 && f < 0.7 ? 0 : 1;
-  const inkColors = ["#0a0a0a", "#5a5a5a", "#9a9a9a"];
+  const name = step > 4 ? "MAYA" : step === 4 ? typed("MAYA", seg(f, 0.3, 0.65)) : "";
+  const finishes = ["black", "silver", "white"] as const;
+  const finish = step === 4 && f < 0.2 ? 0 : 1;
   const sectionIn = (on: boolean) => "transition-opacity duration-500 " + (on ? "opacity-100" : "opacity-60");
 
   return (
@@ -218,13 +227,13 @@ function MiniSite({ step, f, live }: { step: number; f: number; live: boolean })
             {hero ? (
               <>
                 <p className="font-[family-name:var(--font-display)] text-xl font-bold leading-tight text-ink sm:text-2xl">
-                  {typed("Golf balls with your name on them.", heroText)}
+                  {typed("Sound that stays out of your way.", heroText)}
                 </p>
                 <p className={"mt-2 text-xs text-ink/60 transition-opacity sm:text-sm " + (heroText > 0.8 ? "opacity-100" : "opacity-0")}>
-                  Printed in 3 days. From $39 a dozen.
+                  Designed in-house. Engraving is free.
                 </p>
                 <span className={"mt-3 inline-block rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-on-ink transition-opacity " + (heroText >= 1 ? "opacity-100" : "opacity-0")}>
-                  Design yours
+                  Shop headphones
                 </span>
               </>
             ) : (
@@ -236,13 +245,16 @@ function MiniSite({ step, f, live }: { step: number; f: number; live: boolean })
               </div>
             )}
           </div>
-          <div className="relative grid h-[170px] place-items-center overflow-hidden rounded-xl bg-chalk">
+          <div className="relative h-[170px] overflow-hidden rounded-xl bg-chalk">
             {hero ? (
-              <div className="motion-safe:animate-[rise_0.5s_ease-out]">
-                <GolfBall size={120} text="DIMPLE" />
-              </div>
+              <Shot
+                id="hero"
+                alt="A person wearing over-ear headphones"
+                fallback={<Headphones size={130} />}
+                className="h-full w-full motion-safe:animate-[rise_0.5s_ease-out]"
+              />
             ) : (
-              <span className="text-xs text-ink/30">Photo</span>
+              <span className="grid h-full place-items-center text-xs text-ink/30">Photo</span>
             )}
           </div>
         </div>
@@ -258,9 +270,12 @@ function MiniSite({ step, f, live }: { step: number; f: number; live: boolean })
             {PRODUCTS.map((pr, i) =>
               i < products ? (
                 <div key={pr.name} className="rounded-lg bg-chalk p-2 motion-safe:animate-[rise_0.35s_ease-out]">
-                  <div className="grid h-[86px] place-items-center">
-                    <GolfBall size={74} text={pr.text} />
-                  </div>
+                  <Shot
+                    id={pr.photo}
+                    alt={`Someone using the ${pr.name}`}
+                    fallback={<Headphones size={80} finish={pr.finish} />}
+                    className="h-[86px] w-full overflow-hidden rounded-md"
+                  />
                   <p className="mt-1 truncate text-[11px] font-semibold text-ink sm:text-xs">{pr.name}</p>
                   <p className="text-[11px] text-ink/60 sm:text-xs">{pr.price}</p>
                 </div>
@@ -278,27 +293,32 @@ function MiniSite({ step, f, live }: { step: number; f: number; live: boolean })
         {/* customizer */}
         <div className="grid h-[220px] grid-cols-[1fr_1.1fr] items-center gap-4 border-t border-ink/10 px-4">
           <div className="grid h-[180px] place-items-center rounded-xl bg-chalk">
-            {custom ? <GolfBall size={140} text={name || " "} ink={inkColors[color]} /> : <span className="text-xs text-ink/30">Preview</span>}
+            {custom ? <Headphones size={160} finish={finishes[finish]} engraving={name} /> : <span className="text-xs text-ink/30">Preview</span>}
           </div>
           {custom ? (
             <div className="space-y-3">
-              <p className="font-[family-name:var(--font-display)] text-sm font-semibold text-ink">Design your ball</p>
+              <p className="font-[family-name:var(--font-display)] text-sm font-semibold text-ink">Make them yours</p>
               <div>
-                <p className="text-[11px] text-ink/50">Text</p>
+                <p className="text-[11px] text-ink/50">Engraving</p>
                 <p className="mt-0.5 rounded-md border border-ink/20 px-2 py-1 font-mono text-xs text-ink">
                   {name}
                   <span className="ml-0.5 inline-block h-3 w-0.5 translate-y-0.5 bg-ink motion-safe:animate-pulse" />
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-ink/50">Print color</p>
+                <p className="text-[11px] text-ink/50">Finish</p>
                 <div className="mt-1 flex gap-1.5">
-                  {inkColors.map((c, i) => (
-                    <span key={c} className={"h-5 w-5 rounded-full ring-2 " + (i === color ? "ring-ink" : "ring-transparent")} style={{ background: c }} />
+                  {finishes.map((c, i) => (
+                    <span
+                      key={c}
+                      title={c}
+                      className={"h-5 w-5 rounded-full border border-ink/30 ring-2 ring-offset-1 ring-offset-panel " + (i === finish ? "ring-ink" : "ring-transparent")}
+                      style={{ background: { black: "#111", silver: "#bdbdbd", white: "#fafafa" }[c] }}
+                    />
                   ))}
                 </div>
               </div>
-              <span className="inline-block rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-on-ink">Add 12 for $39</span>
+              <span className="inline-block rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-on-ink">Add to cart · $189</span>
             </div>
           ) : (
             <div className="space-y-2">
@@ -319,7 +339,7 @@ function MiniSite({ step, f, live }: { step: number; f: number; live: boolean })
         }
       >
         <p className="text-xs opacity-70">New order #1001</p>
-        <p className="text-sm font-semibold">2 dozen, &ldquo;BIRDIE CLUB&rdquo;, $78</p>
+        <p className="text-sm font-semibold">Studio over-ear, silver, &ldquo;MAYA&rdquo;, $189</p>
       </div>
     </div>
   );
