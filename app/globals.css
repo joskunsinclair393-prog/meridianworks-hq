@@ -66,3 +66,8 @@ body {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
   opacity: 0.5;
 }
+
+/* Ghost mascot */
+.ghost-glow { filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.35)); }
+@keyframes ghost-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6%); } }
+@keyframes ghost-wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(18deg); } }
