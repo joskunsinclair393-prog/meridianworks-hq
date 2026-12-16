@@ -52,12 +52,12 @@ export default function Details() {
       </h2>
       <div className="mt-12 grid gap-5 md:grid-cols-3">
         {AREAS.map((a) => (
-          <div key={a.title} className="rounded-2xl bg-white/80 p-6 ring-1 ring-ink/10">
+          <div key={a.title} className="rounded-2xl bg-white/[0.06] p-6 ring-1 ring-white/10">
             <h3 className="font-[family-name:var(--font-display)] text-xl font-semibold">{a.title}</h3>
-            <ul className="mt-4 space-y-3 text-ink/85">
+            <ul className="mt-4 space-y-3 text-white/80">
               {a.items.map((i) => (
                 <li key={i} className="flex gap-2">
-                  <span className="text-mint">✓</span>
+                  <span className="text-sun">✓</span>
                   {i}
                 </li>
               ))}
@@ -69,14 +69,14 @@ export default function Details() {
       <h2 className="mt-24 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight sm:text-5xl">
         Questions
       </h2>
-      <div className="mt-8 max-w-3xl divide-y divide-ink/15 border-y border-ink/15">
+      <div className="mt-8 max-w-3xl divide-y divide-white/15 border-y border-white/15">
         {FAQ.map((f) => (
           <details key={f.q} className="group py-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mint">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sun">
               {f.q}
               <span className="text-2xl transition group-open:rotate-45" aria-hidden>+</span>
             </summary>
-            <p className="mt-3 max-w-2xl leading-relaxed text-ink/85">{f.a}</p>
+            <p className="mt-3 max-w-2xl leading-relaxed text-white/75">{f.a}</p>
           </details>
         ))}
       </div>

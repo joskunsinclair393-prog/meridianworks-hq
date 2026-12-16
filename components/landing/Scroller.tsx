@@ -52,33 +52,43 @@ export default function Scroller() {
     };
   }, []);
 
+  const mins = Math.round(360 + p * (1439 - 360));
+  const h24 = Math.floor(mins / 60);
+  const clock = `${h24 % 12 || 12}:${String(mins % 60).padStart(2, "0")} ${h24 >= 12 ? "pm" : "am"}`;
   const scene = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
   const s0 = seg(p, 0.02, 0.32);
   const s1 = seg(p, 0.36, 0.65);
   const s2 = seg(p, 0.7, 0.98);
 
   return (
-    <div ref={wrap} className="relative h-[420vh]">
+    <div ref={wrap} className="relative h-[420vh] bg-night text-white">
       <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden px-5 pb-6 pt-24 sm:px-10 sm:pt-20">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_60%_at_72%_50%,rgba(255,184,77,0.20),transparent_70%)]" />
         <div className="mx-auto grid w-full max-w-6xl items-center gap-6 md:grid-cols-[1fr_1.25fr] md:gap-12">
           {/* copy */}
           <div>
-            <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Choose a shop">
+            <div className="mb-3 flex flex-wrap gap-1.5 sm:mb-4 sm:gap-2" role="group" aria-label="Choose a shop">
               {SHOPS.map((s, i) => (
                 <button
                   key={s.id}
                   onClick={() => setShopIdx(i)}
                   aria-pressed={i === shopIdx}
                   className={
-                    "rounded-full px-3.5 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint " +
-                    (i === shopIdx ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-ink/15 hover:ring-ink/40")
+                    "rounded-full px-3 py-1 text-xs font-medium sm:px-3.5 sm:py-1.5 sm:text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint " +
+                    (i === shopIdx ? "bg-sun text-ink" : "bg-white/10 text-white ring-1 ring-white/20 hover:ring-white/50")
                   }
                 >
                   {s.label}
                 </button>
               ))}
             </div>
-            <div className="relative min-h-[150px] sm:min-h-[190px]">
+            <p
+              className="font-[family-name:var(--font-display)] text-4xl font-bold tabular-nums text-sun sm:text-7xl"
+              aria-label={`Time of day in the demo: ${clock}`}
+            >
+              {clock}
+            </p>
+            <div className="relative mt-1 min-h-[80px] sm:mt-2 sm:min-h-[190px]">
               {SCENES.map((sc, i) => (
                 <div
                   key={sc.title}
@@ -88,26 +98,17 @@ export default function Scroller() {
                     (scene === i ? "opacity-100" : "pointer-events-none opacity-0")
                   }
                 >
-                  <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl">
+                  <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.02] tracking-tight text-white sm:text-5xl">
                     {sc.title}
                   </h2>
-                  <p className="mt-3 max-w-md text-base leading-relaxed text-ink/85 sm:text-lg">{sc.body}</p>
+                  <p className="mt-3 hidden max-w-md text-base leading-relaxed text-white/75 sm:block sm:text-lg">{sc.body}</p>
                 </div>
-              ))}
-            </div>
-            <p className="mt-4 text-sm font-medium text-ink/80">{scene + 1} of 3</p>
-            <div className="mt-2 flex gap-2" aria-hidden>
-              {[0, 1, 2].map((i) => (
-                <span
-                  key={i}
-                  className={"h-1.5 rounded-full transition-all " + (scene === i ? "w-10 bg-mint" : "w-4 bg-white/60")}
-                />
               ))}
             </div>
           </div>
 
           {/* screen */}
-          <div className="relative h-[min(52vh,460px)] overflow-hidden rounded-2xl bg-white shadow-2xl shadow-ink/15 ring-1 ring-ink/10 md:h-[min(62vh,520px)]">
+          <div className="relative h-[min(46vh,460px)] overflow-hidden rounded-2xl bg-white text-ink shadow-2xl shadow-black/50 ring-1 ring-white/10 md:h-[min(62vh,520px)]">
             <div className="flex items-center gap-2 border-b border-ink/10 bg-chalk px-4 py-2.5">
               <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
               <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
@@ -133,7 +134,20 @@ export default function Scroller() {
             </Pane>
           </div>
         </div>
-        <p className="mx-auto mt-4 w-full max-w-6xl text-xs text-ink/70">
+        <div className="relative mx-auto mt-5 w-full max-w-6xl" aria-hidden>
+          <div className="relative h-px bg-white/25">
+            <span
+              className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sun shadow-[0_0_24px_6px_rgba(255,184,77,0.55)]"
+              style={{ left: `${p * 100}%` }}
+            />
+          </div>
+          <div className="mt-2 flex justify-between text-xs text-white/50">
+            {["6 am", "9 am", "12 pm", "3 pm", "6 pm", "9 pm", "12 am"].map((t) => (
+              <span key={t}>{t}</span>
+            ))}
+          </div>
+        </div>
+        <p className="relative mx-auto mt-3 w-full max-w-6xl text-xs text-white/50">
           Scripted demonstration of Meridian. No live AI is running on this page, and the shops and messages are made up.
         </p>
       </div>

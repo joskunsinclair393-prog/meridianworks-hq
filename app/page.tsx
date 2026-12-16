@@ -5,33 +5,33 @@ import Details from "@/components/landing/Details";
 
 export default function Home() {
   return (
-    <div className="bg-[image:var(--bg-gradient)] text-ink">
+    <div className="bg-night text-white">
       <Nav />
 
-      <section className="mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-5 pb-16 pt-28 sm:px-10">
+      <section className="relative mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-5 pb-24 pt-28 sm:px-10">
         <h1 className="max-w-4xl font-[family-name:var(--font-display)] text-5xl font-bold leading-[0.98] tracking-tighter sm:text-7xl md:text-8xl">
           One AI employee for your whole shop.
         </h1>
-        <p className="mt-8 max-w-xl text-lg leading-relaxed text-ink/90 sm:text-xl">
+        <p className="mt-8 max-w-xl text-lg leading-relaxed text-white/70 sm:text-xl">
           Meridian answers your customers, works your inbox, and posts your videos. You keep running the shop.
         </p>
-        <p className="mt-16 flex items-center gap-3 text-sm text-ink/80">
-          <svg width="16" height="22" viewBox="0 0 16 22" fill="none" stroke="currentColor" strokeWidth="2" className="motion-safe:animate-bounce">
-            <path d="M8 2v16M2 12l6 6 6-6" />
-          </svg>
-          Scroll to watch it work
-        </p>
+        <p className="mt-10 text-sm text-white/60">Scroll to follow it through a day.</p>
+        <div className="absolute inset-x-0 bottom-[14%]" aria-hidden>
+          <div className="relative h-px bg-white/20">
+            <span className="absolute right-[14%] top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-sun shadow-[0_0_48px_12px_rgba(255,184,77,0.55)]" />
+          </div>
+        </div>
       </section>
 
       <Scroller />
 
       <Details />
 
-      <section className="mx-auto max-w-4xl px-5 py-24 sm:px-10 sm:py-32">
-        <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-tight sm:text-6xl">
+      <section className="mx-auto max-w-4xl px-5 pb-28 pt-8 sm:px-10">
+        <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
           You stay in charge.
         </h2>
-        <ul className="mt-10 max-w-2xl space-y-5 text-lg leading-relaxed text-ink/90">
+        <ul className="mt-10 max-w-2xl space-y-5 text-lg leading-relaxed text-white/80">
           <li>It asks you before it spends money, offers a discount, or says anything unusual.</li>
           <li>It never gives medical, legal or financial advice. Those questions go to you.</li>
           <li>You can see everything it sent and posted, and change how it sounds.</li>
@@ -39,13 +39,13 @@ export default function Home() {
         <div className="mt-12 flex flex-wrap gap-4">
           <Link
             href="/generate"
-            className="rounded-full bg-ink px-7 py-3.5 font-semibold text-white transition hover:bg-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+            className="rounded-full bg-sun px-7 py-3.5 font-semibold text-ink transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
           >
             Get started
           </Link>
           <Link
             href="/widget"
-            className="rounded-full px-7 py-3.5 font-semibold bg-white/70 ring-1 ring-ink/20 transition hover:ring-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+            className="rounded-full bg-white/10 px-7 py-3.5 font-semibold ring-1 ring-white/25 transition hover:ring-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
           >
             See the chat widget
           </Link>

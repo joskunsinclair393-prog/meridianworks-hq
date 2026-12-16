@@ -108,12 +108,12 @@ export default function Wizard() {
     setError("");
   }
 
-  const shell = "min-h-screen bg-[image:var(--bg-gradient)] text-ink";
+  const shell = "min-h-screen bg-night text-white";
 
   if (phase === "working") {
     return (
       <main className={shell + " flex items-center justify-center px-5"}>
-        <div className="rounded-3xl bg-white p-10 text-center shadow-2xl shadow-ink/15">
+        <div className="rounded-3xl bg-white p-10 text-center text-ink shadow-2xl shadow-black/50">
           <p className="font-[family-name:var(--font-display)] text-2xl font-bold">Building your plan…</p>
           <p className="mt-2 text-ink/70" aria-live="polite">Working out what your AI employee will handle for {a.name}.</p>
         </div>
@@ -138,7 +138,7 @@ export default function Wizard() {
             Here&apos;s your AI employee for {a.name}.
           </h1>
 
-          <dl className="mt-8 grid gap-px overflow-hidden rounded-2xl bg-ink/10 ring-1 ring-ink/10 sm:grid-cols-2">
+          <dl className="mt-8 grid gap-px overflow-hidden rounded-2xl bg-ink/10 text-ink ring-1 ring-white/10 sm:grid-cols-2">
             {rows.map(([k, v]) => (
               <div key={k} className="bg-white px-5 py-4">
                 <dt className="text-sm text-ink/60">{k}</dt>
@@ -150,7 +150,7 @@ export default function Wizard() {
           <h2 className="mt-12 font-[family-name:var(--font-display)] text-2xl font-bold sm:text-3xl">What it will handle</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {groups.map((g) => (
-              <div key={g.title} className="rounded-2xl bg-white p-5 ring-1 ring-ink/10">
+              <div key={g.title} className="rounded-2xl bg-white p-5 text-ink ring-1 ring-white/10">
                 <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold">{g.title}</h3>
                 <ul className="mt-3 space-y-2 text-ink/85">
                   {g.items.map((it) => (
@@ -161,17 +161,17 @@ export default function Wizard() {
             ))}
           </div>
 
-          <p className="mt-8 max-w-2xl rounded-2xl bg-white/70 p-4 text-sm leading-relaxed text-ink/85">
+          <p className="mt-8 max-w-2xl rounded-2xl bg-white/10 p-4 text-sm leading-relaxed text-white/80">
             This is an early demo. Nothing has been set up or sent, and your answers stay in this browser tab.
             {ai ? " This plan was written by AI from your answers." : " This plan was built from your answers."} It
             handles business tasks only and never gives medical, legal or financial advice.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <button onClick={restart} className="rounded-full bg-ink px-7 py-3.5 font-semibold text-white hover:bg-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
+            <button onClick={restart} className="rounded-full bg-sun px-7 py-3.5 font-semibold text-ink hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
               Start over
             </button>
-            <Link href="/" className="rounded-full bg-white/70 px-7 py-3.5 font-semibold ring-1 ring-ink/20 hover:ring-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
+            <Link href="/" className="rounded-full bg-white/10 px-7 py-3.5 font-semibold text-white ring-1 ring-white/25 hover:ring-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
               Back to home
             </Link>
           </div>
@@ -188,11 +188,11 @@ export default function Wizard() {
     <main className={shell + " flex flex-col px-5 pb-10 pt-6"}>
       <header className="mx-auto flex w-full max-w-xl items-center justify-between">
         <Link href="/" className="font-[family-name:var(--font-display)] text-xl font-bold">Meridian</Link>
-        <span className="text-sm font-medium text-ink/80">{i + 1} of {STEPS.length}</span>
+        <span className="text-sm font-medium text-white/70">{i + 1} of {STEPS.length}</span>
       </header>
       <div className="mx-auto mt-4 flex w-full max-w-xl gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={i + 1} aria-label="Progress">
         {STEPS.map((s, n) => (
-          <span key={s.id} className={"h-1.5 flex-1 rounded-full " + (n <= i ? "bg-ink" : "bg-white/60")} />
+          <span key={s.id} className={"h-1.5 flex-1 rounded-full " + (n <= i ? "bg-sun" : "bg-white/20")} />
         ))}
       </div>
 
@@ -201,7 +201,7 @@ export default function Wizard() {
         onSubmit={(e) => { e.preventDefault(); next(); }}
         className="mx-auto mt-8 w-full max-w-xl flex-1 motion-safe:animate-[rise_0.25s_ease-out]"
       >
-        <div className="rounded-3xl bg-white p-6 shadow-2xl shadow-ink/15 sm:p-9">
+        <div className="rounded-3xl bg-white p-6 text-ink shadow-2xl shadow-black/50 sm:p-9">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{step.q}</h1>
           <p className="mt-2 text-ink/70">{step.hint}</p>
 
@@ -275,7 +275,7 @@ export default function Wizard() {
             </button>
           </div>
         </div>
-        <p className="mt-4 text-center text-sm text-ink/70">Early demo: nothing is sent or saved.</p>
+        <p className="mt-4 text-center text-sm text-white/60">Early demo: nothing is sent or saved.</p>
       </form>
     </main>
   );
