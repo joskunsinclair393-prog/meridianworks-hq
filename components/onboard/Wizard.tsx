@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { APPROVALS, JOBS, KINDS, TONES, buildPlan, describe, type Answers, type Group } from "@/lib/plan";
 import { AutonomyMeter, Mark, TONE_SAMPLES, ui } from "./visuals";
 
@@ -23,6 +23,27 @@ const STEPS: Step[] = [
 
 const EMPTY: Answers = { name: "", kind: "", url: "", noSite: false, city: "", jobs: [], tone: "", approval: "" };
 
+// Progress is kept in this browser only, so a refresh picks up where the owner left off.
+const SAVE_KEY = "meridian-onboarding-v1";
+type Saved = { i: number; a: Answers; done: boolean; groups: Group[]; ai: boolean };
+
+function loadSaved(): Saved | null {
+  try {
+    const raw = window.localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as Partial<Saved>;
+    if (!v || typeof v !== "object" || !v.a || typeof v.a !== "object") return null;
+    const a: Answers = { ...EMPTY, ...v.a, jobs: Array.isArray(v.a.jobs) ? v.a.jobs.filter((j) => typeof j === "string") : [] };
+    for (const k of ["name", "kind", "url", "city", "tone", "approval"] as const) if (typeof a[k] !== "string") a[k] = "";
+    a.noSite = a.noSite === true;
+    const i = Number.isInteger(v.i) ? Math.min(Math.max(v.i as number, 0), STEPS.length - 1) : 0;
+    const groups = Array.isArray(v.groups) ? v.groups.filter((g) => g && typeof g.title === "string" && Array.isArray(g.items)) : [];
+    return { i, a, done: v.done === true && groups.length > 0, groups, ai: v.ai === true };
+  } catch {
+    return null;
+  }
+}
+
 function normalizeUrl(raw: string): string | null {
   const v = raw.trim();
   if (!v) return null;
@@ -35,14 +56,33 @@ function normalizeUrl(raw: string): string | null {
   }
 }
 
+const noSubscribe = () => () => {};
+
+// The page is prerendered without a browser, so wait for the browser before reading saved progress.
 export default function Wizard() {
-  const [i, setI] = useState(0);
-  const [a, setA] = useState<Answers>(EMPTY);
+  const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
+  if (!inBrowser) return <main className="ui-dark min-h-screen bg-night" aria-busy="true" />;
+  return <WizardForm />;
+}
+
+function WizardForm() {
+  const [saved] = useState(loadSaved);
+  const [i, setI] = useState(saved?.i ?? 0);
+  const [a, setA] = useState<Answers>(saved?.a ?? EMPTY);
   const [error, setError] = useState("");
-  const [phase, setPhase] = useState<"ask" | "working" | "done">("ask");
-  const [groups, setGroups] = useState<Group[]>([]);
-  const [ai, setAi] = useState(false);
+  const [phase, setPhase] = useState<"ask" | "working" | "done">(saved?.done ? "done" : "ask");
+  const [groups, setGroups] = useState<Group[]>(saved?.done ? saved.groups : []);
+  const [ai, setAi] = useState(saved?.done ? saved.ai : false);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Save after every change. A refresh while the plan is being built returns to the last question.
+  useEffect(() => {
+    try {
+      const data: Saved = { i, a, done: phase === "done", groups: phase === "done" ? groups : [], ai };
+      window.localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    } catch {
+      /* storage full or blocked: carry on without saving */
+    }
+  }, [i, a, phase, groups, ai]);
 
   const step = STEPS[i];
   const last = i === STEPS.length - 1;
@@ -103,6 +143,9 @@ export default function Wizard() {
   }
 
   function restart() {
+    try { window.localStorage.removeItem(SAVE_KEY); } catch { /* ignore */ }
+    setGroups([]);
+    setAi(false);
     setA(EMPTY);
     setI(0);
     setPhase("ask");
@@ -125,11 +168,11 @@ export default function Wizard() {
   if (phase === "done") {
     const rows: [string, string][] = [
       ["Business", a.name],
-      ["Type", a.kind],
+      ["Type", ui(a.kind).label],
       ["Website", a.noSite ? "No website yet" : a.url],
       ["Location", a.city],
-      ["Voice", a.tone],
-      ["Approval", a.approval],
+      ["Voice", ui(a.tone).label],
+      ["Approval", ui(a.approval).label],
     ];
     return (
       <main className={shell + " px-5 py-10 sm:py-16"}>
@@ -343,7 +386,7 @@ export default function Wizard() {
             </button>
           </div>
         </div>
-        <p className="mt-4 text-center text-sm text-white/60">Early demo: nothing is sent or saved.</p>
+        <p className="mt-4 text-center text-sm text-white/60">Early demo. Your progress is saved in this browser only.</p>
       </form>
     </main>
   );
