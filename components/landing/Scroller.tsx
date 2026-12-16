@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Ghost from "@/components/Ghost";
+import Ghost, { type GhostMood } from "@/components/Ghost";
 import { SHOPS } from "./data";
 import { EXTRAS } from "./extras";
 
@@ -11,18 +11,31 @@ const typed = (s: string, f: number) => s.slice(0, Math.round(s.length * f));
 
 const SCENES = [
   {
-    title: "It works your inbox.",
-    body: "Every email and message is read, sorted and answered in your voice. Anything it isn't sure about waits for you.",
+    title: "First, I work your inbox.",
+    say: "I read every email and message, sort them, and answer in your voice. If I'm not sure, I wait for you.",
   },
   {
-    title: "It talks to your customers.",
-    body: "Questions, bookings and orders get answered at 2 am the same as at noon. Anything about money or medical stuff goes to you.",
+    title: "Then I talk to your customers.",
+    say: "Questions, bookings and orders get answered at 2 am the same as at noon.",
   },
   {
-    title: "It posts for you.",
-    body: "It cuts a short video from your clips, writes the caption, and posts it on a schedule you approve.",
+    title: "Then I post for you.",
+    say: "I cut a short video from your clips, write the caption, and post it when you say so.",
   },
 ];
+
+// What Puff says and how it looks, given the scene and how far into it the visitor has scrolled.
+function guide(scene: number, f: number): { say: string; mood: GhostMood } {
+  if (scene === 0) return { say: SCENES[0].say, mood: "thinking" };
+  if (scene === 1) {
+    return f > 0.82
+      ? { say: "That one's unusual, so I passed it to you. You decide.", mood: "wave" }
+      : { say: SCENES[1].say, mood: "happy" };
+  }
+  return f > 0.88
+    ? { say: "Posted, right on schedule. That's my day!", mood: "happy" }
+    : { say: SCENES[2].say, mood: "calm" };
+}
 
 export default function Scroller() {
   const wrap = useRef<HTMLDivElement>(null);
@@ -60,6 +73,7 @@ export default function Scroller() {
   const s0 = seg(p, 0.02, 0.32);
   const s1 = seg(p, 0.36, 0.65);
   const s2 = seg(p, 0.7, 0.98);
+  const g = guide(scene, [s0, s1, s2][scene]);
 
   return (
     <div ref={wrap} className="relative h-[420vh] bg-night text-white">
@@ -89,27 +103,36 @@ export default function Scroller() {
             >
               {clock}
             </p>
-            <div className="relative mt-1 min-h-[80px] sm:mt-2 sm:min-h-[190px]">
+            <div className="mt-1 grid sm:mt-2">
               {SCENES.map((sc, i) => (
-                <div
+                <h2
                   key={sc.title}
                   aria-hidden={scene !== i}
                   className={
-                    "absolute inset-0 transition-opacity duration-300 " +
+                    "[grid-area:1/1] font-[family-name:var(--font-display)] text-2xl font-bold leading-[1.02] tracking-tight text-white transition-opacity duration-300 sm:text-5xl md:min-h-[2.04em] " +
                     (scene === i ? "opacity-100" : "pointer-events-none opacity-0")
                   }
                 >
-                  <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.02] tracking-tight text-white sm:text-5xl">
-                    {sc.title}
-                  </h2>
-                  <p className="mt-3 hidden max-w-md text-base leading-relaxed text-white/75 sm:block sm:text-lg">{sc.body}</p>
-                </div>
+                  {sc.title}
+                </h2>
               ))}
+            </div>
+            <div className="mt-1 flex items-end gap-2 sm:hidden" aria-hidden="true">
+              <Ghost mood={g.mood} size={36} float={false} />
+              <p key={g.say} className="line-clamp-3 rounded-2xl rounded-bl-md bg-white px-3 py-2 text-[13px] font-medium leading-snug text-night">
+                {g.say}
+              </p>
+            </div>
+            <div className="mt-4 hidden items-end gap-3 sm:flex" aria-live="polite">
+              <Ghost mood={g.mood} size={72} />
+              <p key={g.say} className="max-w-sm rounded-2xl rounded-bl-md bg-white px-4 py-3 font-medium leading-snug text-night shadow-[0_0_32px_rgba(255,255,255,0.18)] motion-safe:animate-[rise_0.25s_ease-out]">
+                {g.say}
+              </p>
             </div>
           </div>
 
           {/* screen */}
-          <div className="relative h-[min(46vh,460px)] overflow-hidden ui-dark rounded-2xl bg-panel text-ink shadow-2xl shadow-black/60 ring-1 ring-white/10 md:h-[min(62vh,520px)]">
+          <div className="relative h-[min(38vh,460px)] overflow-hidden ui-dark rounded-2xl bg-panel text-ink shadow-2xl shadow-black/60 ring-1 ring-white/10 md:h-[min(62vh,520px)]">
             <div className="flex items-center gap-2 border-b border-ink/10 bg-chalk px-4 py-2.5">
               <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
               <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
@@ -117,7 +140,7 @@ export default function Scroller() {
               <span className="ml-3 truncate text-sm text-ink/60">{shop.name}</span>
               <span className="ml-auto flex items-center gap-1.5 text-xs font-medium text-mint">
                 <Ghost size={18} glow={false} />
-                Meridian is working
+                Puff is working
               </span>
             </div>
 
@@ -135,12 +158,11 @@ export default function Scroller() {
             </Pane>
           </div>
         </div>
-        <div className="relative mx-auto mt-5 w-full max-w-6xl" aria-hidden>
+        <div className="relative mx-auto mt-10 w-full max-w-6xl" aria-hidden>
           <div className="relative h-px bg-white/25">
-            <span
-              className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sun shadow-[0_0_24px_6px_rgba(255,255,255,0.5)]"
-              style={{ left: `${p * 100}%` }}
-            />
+            <span className="absolute bottom-0 -translate-x-1/2" style={{ left: `${p * 100}%` }}>
+              <Ghost mood={g.mood} size={34} float={false} />
+            </span>
           </div>
           <div className="mt-2 flex justify-between text-xs text-white/50">
             {["6 am", "9 am", "12 pm", "3 pm", "6 pm", "9 pm", "12 am"].map((t) => (

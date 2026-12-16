@@ -1,3 +1,5 @@
+import PuffSays from "./PuffSays";
+
 const AREAS = [
   {
     title: "Inbox and messages",
@@ -27,20 +29,20 @@ const AREAS = [
 
 const FAQ = [
   {
-    q: "Will it send things without asking me?",
-    a: "You choose. Start with every reply as a draft you approve, then let it send routine ones, like hours, stock and bookings, on its own. Discounts, refunds and complaints always come to you.",
+    q: "Will you send things without asking me?",
+    a: "You choose. Start with every reply as a draft you approve, then let me send routine ones, like hours, stock and bookings, on my own. Discounts, refunds and complaints always come to you.",
   },
   {
-    q: "How does it learn my shop?",
-    a: "You give it your hours, prices, menu or services, and a few replies you've written. It answers from that, and says so when it doesn't know.",
+    q: "How do you learn my shop?",
+    a: "You give me your hours, prices, menu or services, and a few replies you've written. I answer from that, and I say so when I don't know.",
   },
   {
-    q: "What won't it do?",
-    a: "It won't give medical, legal or financial advice, and it won't spend your money or make promises you haven't approved.",
+    q: "What won't you do?",
+    a: "I won't give medical, legal or financial advice, and I won't spend your money or make promises you haven't approved.",
   },
   {
-    q: "Is this live yet?",
-    a: "Not yet. What you see on this page is a scripted demonstration. No live AI is running here.",
+    q: "Are you live yet?",
+    a: "Not yet. What you see on this page is a scripted demonstration of me. No live AI is running here.",
   },
 ];
 
@@ -48,8 +50,11 @@ export default function Details() {
   return (
     <section className="mx-auto max-w-6xl px-5 py-24 sm:px-10 sm:py-32">
       <h2 className="max-w-3xl font-[family-name:var(--font-display)] text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
-        What it takes off your plate.
+        What I take off your plate.
       </h2>
+      <PuffSays mood="calm" size={64} className="mt-8" bubbleClassName="max-w-md">
+        Here&apos;s the full list. You pick which of these I do.
+      </PuffSays>
       <div className="mt-12 grid gap-5 md:grid-cols-3">
         {AREAS.map((a) => (
           <div key={a.title} className="rounded-2xl bg-white/[0.06] p-6 ring-1 ring-white/10">
@@ -67,8 +72,11 @@ export default function Details() {
       </div>
 
       <h2 className="mt-24 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight sm:text-5xl">
-        Questions
+        Questions for Puff
       </h2>
+      <PuffSays mood="surprised" size={56} className="mt-6" bubbleClassName="max-w-sm">
+        Ooh, questions! Tap one and I&apos;ll answer.
+      </PuffSays>
       <div className="mt-8 max-w-3xl divide-y divide-white/15 border-y border-white/15">
         {FAQ.map((f) => (
           <details key={f.q} className="group py-5">
