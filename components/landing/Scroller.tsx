@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SHOPS } from "./data";
+import { EXTRAS } from "./extras";
 
 const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -94,7 +95,8 @@ export default function Scroller() {
                 </div>
               ))}
             </div>
-            <div className="mt-4 flex gap-2" aria-hidden>
+            <p className="mt-4 text-sm font-medium text-ink/80">{scene + 1} of 3</p>
+            <div className="mt-2 flex gap-2" aria-hidden>
               {[0, 1, 2].map((i) => (
                 <span
                   key={i}
@@ -132,7 +134,7 @@ export default function Scroller() {
           </div>
         </div>
         <p className="mx-auto mt-4 w-full max-w-6xl text-xs text-ink/70">
-          Example only: these messages and videos are made up to show how it works.
+          Scripted demonstration of Meridian. No live AI is running on this page, and the shops and messages are made up.
         </p>
       </div>
     </div>
@@ -201,6 +203,22 @@ function Inbox({ shop, t }: { shop: (typeof SHOPS)[number]; t: number }) {
           {typed(row.reply, allDone ? 1 : clamp(frac * 1.6))}
           {!allDone && frac < 0.62 && <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 bg-ink motion-safe:animate-pulse" />}
         </p>
+        {!allDone && (
+          <div className="mt-4">
+            <p className="text-sm text-ink/50">What it checked</p>
+            <ul className="mt-1.5 space-y-1">
+              {EXTRAS[shop.id].checks[a].map((c, ci) => (
+                <li
+                  key={c}
+                  className={"flex gap-2 text-sm text-ink/80 transition-opacity " + (frac > 0.15 + ci * 0.2 ? "opacity-100" : "opacity-0")}
+                >
+                  <span className="text-mint">✓</span>
+                  {c}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <p className="mt-auto text-sm text-ink/50">
           {allDone ? "Inbox clear. One message is waiting for you." : `${Math.min(n, Math.floor(t))} of ${n} done`}
         </p>
@@ -213,8 +231,9 @@ function Chat({ shop, f }: { shop: (typeof SHOPS)[number]; f: number }) {
   const msgs = shop.chat;
   const visible = Math.min(msgs.length, Math.floor(f * (msgs.length + 0.6)) + 1);
   return (
-    <div className="flex h-full flex-col gap-2.5 overflow-hidden bg-white p-4 sm:p-5">
-      {msgs.slice(0, visible).map((m, i) => {
+    <div className="flex h-full flex-col justify-end gap-2.5 overflow-hidden bg-white p-4 sm:p-5">
+      {msgs.slice(0, visible).flatMap((m, i) => {
+        const node = (() => {
         if (m.from === "flag") {
           return (
             <div key={i} className="rounded-xl border-l-4 border-ink bg-chalk px-4 py-3 text-sm text-ink">
@@ -236,6 +255,20 @@ function Chat({ shop, f }: { shop: (typeof SHOPS)[number]; f: number }) {
             </p>
           </div>
         );
+        })();
+        if (i !== 3) return [node];
+        const o = EXTRAS[shop.id].order;
+        return [
+          node,
+          <div key="order" className="flex justify-end">
+            <div className="max-w-[82%] rounded-xl border-2 border-mint/30 bg-white px-4 py-2.5 text-sm text-ink">
+              <p className="font-[family-name:var(--font-display)] font-semibold text-mint">{o.title}</p>
+              {o.lines.map((l) => (
+                <p key={l} className="text-ink/80">{l}</p>
+              ))}
+            </div>
+          </div>,
+        ];
       })}
     </div>
   );
@@ -266,6 +299,14 @@ function Video({ shop, f }: { shop: (typeof SHOPS)[number]; f: number }) {
             {typed(shop.video.caption, cap)}
           </p>
         </div>
+        <ul className="space-y-1">
+          {EXTRAS[shop.id].steps.map((st, i) => (
+            <li key={st} className={"flex gap-2 text-sm text-ink/80 transition-opacity " + (bar > 0.2 + i * 0.3 ? "opacity-100" : "opacity-0")}>
+              <span className="text-mint">✓</span>
+              {st}
+            </li>
+          ))}
+        </ul>
         <ul className="space-y-2">
           {platforms.map((name, i) => {
             const posted = f > 0.62 + i * 0.12;

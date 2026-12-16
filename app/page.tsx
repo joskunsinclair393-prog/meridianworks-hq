@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Nav from "@/components/landing/Nav";
 import Scroller from "@/components/landing/Scroller";
+import Details from "@/components/landing/Details";
 
 export default function Home() {
   return (
@@ -23,6 +24,8 @@ export default function Home() {
       </section>
 
       <Scroller />
+
+      <Details />
 
       <section className="mx-auto max-w-4xl px-5 py-24 sm:px-10 sm:py-32">
         <h2 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-tight sm:text-6xl">
