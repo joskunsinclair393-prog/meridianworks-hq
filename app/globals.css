@@ -71,5 +71,3 @@ body {
 .ghost-glow { filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.35)); }
 @keyframes ghost-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6%); } }
 @keyframes ghost-wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(18deg); } }
-@keyframes ghost-hem { from { transform: translateX(0); } to { transform: translateX(-20px); } }
-@keyframes ghost-hop { 0% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(4px) scale(1.08, 0.9); } 60% { transform: translateY(-10px) scale(0.95, 1.06); } 100% { transform: translateY(0) scale(1, 1); } }

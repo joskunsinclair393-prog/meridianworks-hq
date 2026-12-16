@@ -118,16 +118,16 @@ export default function Scroller() {
               ))}
             </div>
             <div className="mt-1 flex items-end gap-2 sm:hidden" aria-hidden="true">
-              <span key={scene} className="motion-safe:animate-[ghost-hop_0.55s_ease-out]">
-                <Ghost mood={g.mood} size={36} float={false} lean />
+              <span>
+                <Ghost mood={g.mood} size={36} float={false} />
               </span>
               <p key={g.say} className="line-clamp-3 rounded-2xl rounded-bl-md bg-white px-3 py-2 text-[13px] font-medium leading-snug text-night">
                 {g.say}
               </p>
             </div>
             <div className="mt-4 hidden items-end gap-3 sm:flex" aria-live="polite">
-              <span key={scene} className="motion-safe:animate-[ghost-hop_0.55s_ease-out]">
-                <Ghost mood={g.mood} size={72} lean />
+              <span>
+                <Ghost mood={g.mood} size={72} />
               </span>
               <p key={g.say} className="max-w-sm rounded-2xl rounded-bl-md bg-white px-4 py-3 font-medium leading-snug text-night shadow-[0_0_32px_rgba(255,255,255,0.18)] motion-safe:animate-[rise_0.25s_ease-out]">
                 {g.say}
@@ -165,8 +165,8 @@ export default function Scroller() {
         <div className="relative mx-auto mt-10 w-full max-w-6xl" aria-hidden>
           <div className="relative h-px bg-white/25">
             <span className="absolute bottom-0 -translate-x-1/2" style={{ left: `${p * 100}%` }}>
-              <span key={scene} className="block motion-safe:animate-[ghost-hop_0.55s_ease-out]">
-                <Ghost mood={g.mood} size={34} lean />
+              <span className="block">
+                <Ghost mood={g.mood} size={34} />
               </span>
             </span>
           </div>

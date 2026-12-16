@@ -2,59 +2,92 @@
 
 // Puff, Meridian's ghost mascot. Plain SVG, so it stays sharp from tab icon to hero size.
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 export type GhostMood = "calm" | "happy" | "thinking" | "surprised" | "wave";
 
-// Head and body down to just above the hem.
-const BODY = "M20 50 A30 30 0 0 1 80 50 V77 H20 Z";
-// The hem: a strip of waves twice as wide as Puff. It slides sideways and is clipped to the body,
-// so the bottom looks like it ripples.
-const HEM = "M0 76 H120 V80" + " q-5 9 -10 0 q-5 -9 -10 0".repeat(6) + " Z";
+type Pt = [number, number];
 
-// One shared scroll listener tilts every Puff that asks for it, then lets them settle back.
-const leaning = new Set<SVGGElement>();
-let lastY = 0;
-let target = 0;
-let current = 0;
-let frame = 0;
-let listening = false;
+// Puff's outline. The head stays still; the sides and hem bend and flutter as if wind is blowing
+// across him. t is time in radians, amp is how hard it flutters, drift is how far the tail trails.
+function bodyPath(t: number, amp: number, drift: number): string {
+  // How much each height follows the wind: nothing at the head, most at the hem.
+  const give = (y: number) => Math.pow(Math.max(0, (y - 50) / 32), 1.6);
+  const sway = (y: number, lag: number) => (drift + amp * Math.sin(t - y * 0.085 - lag)) * give(y);
 
-function tick() {
-  frame = 0;
-  target *= 0.86;
-  current += (target - current) * 0.18;
-  const a = Math.abs(current);
-  for (const el of leaning) {
-    el.style.transform = `translateY(${-a * 0.6}px) rotate(${current}deg) scale(${1 - a * 0.004}, ${1 + a * 0.006})`;
+  const pts: Pt[] = [[80, 46]];
+  for (let y = 50; y <= 78; y += 4) pts.push([80 + sway(y, 0), y]);
+  const n = 24;
+  for (let k = 0; k <= n; k++) {
+    const u = k / n;
+    const x = 80 - 60 * u + sway(80, u * 0.9);
+    // Three soft scallops that roll along the hem, deeper when the wind is stronger.
+    const y = 80 + (4.2 + amp * 0.35) * Math.sin(u * 6 * Math.PI + t * 0.9) * (0.75 + 0.25 * Math.sin(t * 0.7 + u * 3));
+    pts.push([x, y]);
   }
-  if (Math.abs(current) > 0.02 || Math.abs(target) > 0.02) frame = requestAnimationFrame(tick);
+  for (let y = 78; y >= 50; y -= 4) pts.push([20 + sway(y, 0.9), y]);
+  pts.push([20, 46]);
+
+  // Smooth curve through the points (Catmull-Rom as cubic Béziers).
+  const f = (v: number) => Math.round(v * 100) / 100;
+  let d = "M20 50 A30 30 0 0 1 80 50";
+  for (let i = 1; i < pts.length - 2; i++) {
+    const [p0, p1, p2, p3] = [pts[i - 1], pts[i], pts[i + 1], pts[i + 2]];
+    const c1: Pt = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2: Pt = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(p2[0])} ${f(p2[1])}`;
+  }
+  return d + " Z";
 }
+
+const STILL = bodyPath(0, 0, 0);
+
+// One animation loop drives every Puff on the page. Scrolling raises the wind, which then eases off.
+const bodies = new Map<SVGPathElement, number>();
+let frame = 0;
+let last = 0;
+let phase = 0;
+let wind = 0;
+let gust = 0;
+let lastY = 0;
 
 function onScroll() {
   const y = window.scrollY;
-  const dy = y - lastY;
+  gust = Math.min(1, gust + Math.abs(y - lastY) / 60);
   lastY = y;
-  target = Math.max(-14, Math.min(14, target + dy * 0.12));
-  if (!frame) frame = requestAnimationFrame(tick);
 }
 
-function addLean(el: SVGGElement) {
+function loop(now: number) {
+  const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+  last = now;
+  gust *= Math.pow(0.12, dt); // a gust fades over about a second
+  wind += (gust - wind) * Math.min(1, dt * 2.5); // and the wind follows it smoothly
+  phase += dt * (2.2 + wind * 4.5);
+  for (const [el, offset] of bodies) {
+    el.setAttribute("d", bodyPath(phase + offset, 1.6 + wind * 3.2, -wind * 6));
+  }
+  frame = bodies.size ? requestAnimationFrame(loop) : 0;
+}
+
+function animate(el: SVGPathElement) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
-  leaning.add(el);
-  if (!listening) {
+  bodies.set(el, bodies.size * 1.7);
+  if (!frame) {
+    last = 0;
     lastY = window.scrollY;
     window.addEventListener("scroll", onScroll, { passive: true });
-    listening = true;
+    frame = requestAnimationFrame(loop);
   }
   return () => {
-    leaning.delete(el);
-    if (!leaning.size && listening) {
+    bodies.delete(el);
+    if (!bodies.size) {
       window.removeEventListener("scroll", onScroll);
-      listening = false;
+      cancelAnimationFrame(frame);
+      frame = 0;
     }
   };
 }
+
 const EYE_Y = 50;
 const GAP = 10;
 const S = 5;
@@ -102,7 +135,6 @@ export default function Ghost({
   glow = true,
   title,
   className = "",
-  lean = false,
   wiggle = true,
 }: {
   mood?: GhostMood;
@@ -111,17 +143,14 @@ export default function Ghost({
   glow?: boolean;
   title?: string;
   className?: string;
-  /** Tilt with the page's scroll speed. */
-  lean?: boolean;
-  /** Ripple the hem. */
+  /** Let the body flutter in the wind. */
   wiggle?: boolean;
 }) {
-  const clip = "ghost-clip-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const body = useRef<SVGGElement>(null);
+  const body = useRef<SVGPathElement>(null);
   useEffect(() => {
-    if (!lean || !body.current) return;
-    return addLean(body.current);
-  }, [lean]);
+    if (!wiggle || !body.current) return;
+    return animate(body.current);
+  }, [wiggle]);
 
   return (
     <svg
@@ -138,21 +167,12 @@ export default function Ghost({
         className
       }
     >
-      <defs>
-        <clipPath id={clip}>
-          <rect x="20" y="60" width="60" height="40" />
-        </clipPath>
-      </defs>
-      <g ref={body} style={{ transformOrigin: "50px 82px", transition: "transform 60ms linear" }}>
       {mood === "wave" && (
         <g style={{ transformOrigin: "78px 60px" }} className="motion-safe:animate-[ghost-wave_1s_ease-in-out_infinite]">
           <ellipse cx={83} cy={52} rx={4.5} ry={7.5} fill="#fff" transform="rotate(35 83 52)" />
         </g>
       )}
-      <path d={BODY} fill="#fff" />
-      <g clipPath={`url(#${clip})`}>
-        <path d={HEM} fill="#fff" className={wiggle ? "motion-safe:animate-[ghost-hem_1.1s_linear_infinite]" : ""} />
-      </g>
+      <path ref={body} d={STILL} fill="#fff" />
       <circle cx={50 - GAP - 5} cy={EYE_Y + 8} r={3.4} fill={INK} opacity={0.09} />
       <circle cx={50 + GAP + 5} cy={EYE_Y + 8} r={3.4} fill={INK} opacity={0.09} />
       <Eyes mood={mood} />
@@ -163,7 +183,6 @@ export default function Ghost({
           <circle cx={92} cy={13} r={3} />
         </g>
       )}
-      </g>
     </svg>
   );
 }
