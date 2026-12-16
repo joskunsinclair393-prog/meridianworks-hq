@@ -63,7 +63,7 @@ export default function Scroller() {
   return (
     <div ref={wrap} className="relative h-[420vh] bg-night text-white">
       <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden px-5 pb-6 pt-24 sm:px-10 sm:pt-20">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_60%_at_72%_50%,rgba(255,184,77,0.20),transparent_70%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_60%_at_72%_50%,rgba(255,255,255,0.07),transparent_70%)]" />
         <div className="mx-auto grid w-full max-w-6xl items-center gap-6 md:grid-cols-[1fr_1.25fr] md:gap-12">
           {/* copy */}
           <div>
@@ -137,7 +137,7 @@ export default function Scroller() {
         <div className="relative mx-auto mt-5 w-full max-w-6xl" aria-hidden>
           <div className="relative h-px bg-white/25">
             <span
-              className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sun shadow-[0_0_24px_6px_rgba(255,184,77,0.55)]"
+              className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sun shadow-[0_0_24px_6px_rgba(255,255,255,0.5)]"
               style={{ left: `${p * 100}%` }}
             />
           </div>
@@ -295,7 +295,7 @@ function Video({ shop, f }: { shop: (typeof SHOPS)[number]; f: number }) {
   return (
     <div className="grid h-full gap-4 p-4 sm:grid-cols-[auto_1fr] sm:p-5">
       <div className="relative mx-auto flex aspect-[9/16] h-full max-h-[300px] flex-col justify-end overflow-hidden rounded-xl bg-night p-3 ring-1 ring-white/10 sm:max-h-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-mint/40 via-night to-night" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/15 via-night to-night" />
         <div className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="#0f2419"><path d="M5 3l10 6-10 6z" /></svg>
         </div>

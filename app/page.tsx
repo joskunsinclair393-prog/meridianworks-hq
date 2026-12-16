@@ -18,7 +18,7 @@ export default function Home() {
         <p className="mt-10 text-sm text-white/60">Scroll to follow it through a day.</p>
         <div className="absolute inset-x-0 bottom-[14%]" aria-hidden>
           <div className="relative h-px bg-white/20">
-            <span className="absolute right-[14%] top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-sun shadow-[0_0_48px_12px_rgba(255,184,77,0.55)]" />
+            <span className="absolute right-[14%] top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-sun shadow-[0_0_48px_12px_rgba(255,255,255,0.45)]" />
           </div>
         </div>
       </section>
@@ -39,7 +39,7 @@ export default function Home() {
         <div className="mt-12 flex flex-wrap gap-4">
           <Link
             href="/generate"
-            className="rounded-full bg-sun px-7 py-3.5 font-semibold text-night transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
+            className="btn-glow rounded-full px-7 py-3.5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
           >
             Get started
           </Link>

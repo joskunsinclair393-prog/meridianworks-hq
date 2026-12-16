@@ -115,9 +115,9 @@ export default function ChatWidget({ clinic = "Bright Smile Dental" }: { clinic?
     return (
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 right-5 flex items-center gap-2 rounded-full bg-sun px-5 py-3 font-medium text-night shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+        className="fixed bottom-5 right-5 flex items-center gap-2 btn-glow rounded-full px-5 py-3 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
       >
-        <span className="h-2 w-2 rounded-full bg-mint" />
+        <span className="h-2 w-2 rounded-full bg-white" />
         Chat with us
       </button>
     );
@@ -262,7 +262,7 @@ export default function ChatWidget({ clinic = "Bright Smile Dental" }: { clinic?
           <button
             type="submit"
             disabled={!input.trim() || typing}
-            className="rounded-full bg-sun px-5 font-medium text-night disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+            className="btn-glow rounded-full px-5 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
           >
             Send
           </button>

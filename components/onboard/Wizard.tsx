@@ -168,7 +168,7 @@ export default function Wizard() {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <button onClick={restart} className="rounded-full bg-sun px-7 py-3.5 font-semibold text-night hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
+            <button onClick={restart} className="btn-glow rounded-full px-7 py-3.5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
               Start over
             </button>
             <Link href="/" className="rounded-full bg-white/10 px-7 py-3.5 font-semibold text-white ring-1 ring-white/25 hover:ring-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
@@ -264,13 +264,13 @@ export default function Wizard() {
               })}
           </div>
 
-          <p role="alert" className="mt-3 min-h-6 text-sm font-medium text-[#ff8a80]">{error}</p>
+          <p role="alert" className="mt-3 min-h-6 text-sm font-semibold text-white">{error}</p>
 
           <div className="mt-4 flex items-center justify-between">
             <button type="button" onClick={back} disabled={i === 0} className="rounded-full px-5 py-3 font-semibold text-ink/80 hover:text-ink disabled:opacity-0 focus-visible:outline-2 focus-visible:outline-mint">
               Back
             </button>
-            <button type="submit" className="rounded-full bg-sun px-8 py-3.5 font-semibold text-night transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
+            <button type="submit" className="btn-glow rounded-full px-8 py-3.5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
               {last ? "Build my plan" : "Next"}
             </button>
           </div>
