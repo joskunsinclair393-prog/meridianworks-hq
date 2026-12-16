@@ -19,7 +19,7 @@ export default function Home() {
           </p>
         </div>
         <PuffSays mood="wave" size={120} side="above" className="lg:items-center" bubbleClassName="max-w-[17rem]">
-          Hi! IHi, I&apos;m Puff! I work for Meridian. Scroll down and I&apos;ll show you my day.apos;m here to assist you. Scroll down and IHi, I&apos;m Puff! I work for Meridian. Scroll down and I&apos;ll show you my day.apos;ll show you how I help your shop.
+          Hi! I&apos;m here to assist you. Scroll down and I&apos;ll show you how I help your shop.
         </PuffSays>
       </section>
 
