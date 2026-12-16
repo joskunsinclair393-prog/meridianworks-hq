@@ -39,7 +39,7 @@ export default function Home() {
         <div className="mt-12 flex flex-wrap gap-4">
           <Link
             href="/generate"
-            className="rounded-full bg-sun px-7 py-3.5 font-semibold text-ink transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
+            className="rounded-full bg-sun px-7 py-3.5 font-semibold text-night transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
           >
             Get started
           </Link>

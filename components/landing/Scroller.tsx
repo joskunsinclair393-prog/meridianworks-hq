@@ -75,7 +75,7 @@ export default function Scroller() {
                   aria-pressed={i === shopIdx}
                   className={
                     "rounded-full px-3 py-1 text-xs font-medium sm:px-3.5 sm:py-1.5 sm:text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint " +
-                    (i === shopIdx ? "bg-sun text-ink" : "bg-white/10 text-white ring-1 ring-white/20 hover:ring-white/50")
+                    (i === shopIdx ? "bg-sun text-night" : "bg-white/10 text-white ring-1 ring-white/20 hover:ring-white/50")
                   }
                 >
                   {s.label}
@@ -108,7 +108,7 @@ export default function Scroller() {
           </div>
 
           {/* screen */}
-          <div className="relative h-[min(46vh,460px)] overflow-hidden rounded-2xl bg-white text-ink shadow-2xl shadow-black/50 ring-1 ring-white/10 md:h-[min(62vh,520px)]">
+          <div className="relative h-[min(46vh,460px)] overflow-hidden ui-dark rounded-2xl bg-panel text-ink shadow-2xl shadow-black/60 ring-1 ring-white/10 md:h-[min(62vh,520px)]">
             <div className="flex items-center gap-2 border-b border-ink/10 bg-chalk px-4 py-2.5">
               <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
               <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
@@ -197,10 +197,10 @@ function Inbox({ shop, t }: { shop: (typeof SHOPS)[number]; t: number }) {
                   "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium transition " +
                   (done
                     ? i === n - 1
-                      ? "bg-ink text-white"
+                      ? "bg-ink text-on-ink"
                       : "bg-mint/15 text-mint"
                     : active
-                      ? "bg-amber text-ink"
+                      ? "bg-amber text-night"
                       : "bg-chalk text-ink/40")
                 }
               >
@@ -245,7 +245,7 @@ function Chat({ shop, f }: { shop: (typeof SHOPS)[number]; f: number }) {
   const msgs = shop.chat;
   const visible = Math.min(msgs.length, Math.floor(f * (msgs.length + 0.6)) + 1);
   return (
-    <div className="flex h-full flex-col justify-end gap-2.5 overflow-hidden bg-white p-4 sm:p-5">
+    <div className="flex h-full flex-col justify-end gap-2.5 overflow-hidden bg-panel p-4 sm:p-5">
       {msgs.slice(0, visible).flatMap((m, i) => {
         const node = (() => {
         if (m.from === "flag") {
@@ -262,7 +262,7 @@ function Chat({ shop, f }: { shop: (typeof SHOPS)[number]; f: number }) {
             <p
               className={
                 "max-w-[82%] rounded-2xl px-4 py-2 text-sm leading-relaxed sm:text-base " +
-                (mine ? "rounded-bl-sm bg-chalk text-ink" : "rounded-br-sm bg-mint text-white")
+                (mine ? "rounded-bl-sm bg-chalk text-ink" : "rounded-br-sm bg-mint text-on-mint")
               }
             >
               {m.text}
@@ -275,7 +275,7 @@ function Chat({ shop, f }: { shop: (typeof SHOPS)[number]; f: number }) {
         return [
           node,
           <div key="order" className="flex justify-end">
-            <div className="max-w-[82%] rounded-xl border-2 border-mint/30 bg-white px-4 py-2.5 text-sm text-ink">
+            <div className="max-w-[82%] rounded-xl border-2 border-mint/40 bg-panel px-4 py-2.5 text-sm text-ink">
               <p className="font-[family-name:var(--font-display)] font-semibold text-mint">{o.title}</p>
               {o.lines.map((l) => (
                 <p key={l} className="text-ink/80">{l}</p>
@@ -294,8 +294,8 @@ function Video({ shop, f }: { shop: (typeof SHOPS)[number]; f: number }) {
   const platforms = ["Instagram", "TikTok", "Facebook"];
   return (
     <div className="grid h-full gap-4 p-4 sm:grid-cols-[auto_1fr] sm:p-5">
-      <div className="relative mx-auto flex aspect-[9/16] h-full max-h-[300px] flex-col justify-end overflow-hidden rounded-xl bg-ink p-3 sm:max-h-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-mint/60 via-ink to-ink" />
+      <div className="relative mx-auto flex aspect-[9/16] h-full max-h-[300px] flex-col justify-end overflow-hidden rounded-xl bg-night p-3 ring-1 ring-white/10 sm:max-h-none">
+        <div className="absolute inset-0 bg-gradient-to-br from-mint/40 via-night to-night" />
         <div className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="#0f2419"><path d="M5 3l10 6-10 6z" /></svg>
         </div>
@@ -330,7 +330,7 @@ function Video({ shop, f }: { shop: (typeof SHOPS)[number]; f: number }) {
                 <span
                   className={
                     "rounded-full px-2.5 py-0.5 text-xs font-medium transition " +
-                    (posted ? "bg-mint text-white" : "bg-chalk text-ink/50")
+                    (posted ? "bg-mint text-on-mint" : "bg-chalk text-ink/50")
                   }
                 >
                   {posted ? "Posted" : "Scheduled"}

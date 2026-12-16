@@ -115,7 +115,7 @@ export default function ChatWidget({ clinic = "Bright Smile Dental" }: { clinic?
     return (
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 right-5 flex items-center gap-2 rounded-full bg-ink px-5 py-3 font-medium text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+        className="fixed bottom-5 right-5 flex items-center gap-2 rounded-full bg-sun px-5 py-3 font-medium text-night shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
       >
         <span className="h-2 w-2 rounded-full bg-mint" />
         Chat with us
@@ -126,9 +126,9 @@ export default function ChatWidget({ clinic = "Bright Smile Dental" }: { clinic?
   return (
     <section
       aria-label={`Chat with ${clinic}`}
-      className="fixed inset-x-0 bottom-0 flex max-h-[85vh] flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl ring-1 ring-ink/10 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[600px] sm:w-[380px] sm:rounded-2xl"
+      className="fixed inset-x-0 bottom-0 ui-dark flex max-h-[85vh] flex-col overflow-hidden rounded-t-2xl bg-panel text-ink shadow-2xl ring-1 ring-ink/10 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[600px] sm:w-[380px] sm:rounded-2xl"
     >
-      <header className="flex items-center justify-between bg-ink px-5 py-4 text-white">
+      <header className="flex items-center justify-between bg-night px-5 py-4 text-white">
         <div>
           <p className="font-[family-name:var(--font-display)] text-lg font-semibold leading-tight">
             {clinic}
@@ -149,7 +149,7 @@ export default function ChatWidget({ clinic = "Bright Smile Dental" }: { clinic?
         </button>
       </header>
 
-      <div className="flex-1 space-y-3 overflow-y-auto bg-white px-4 py-4" aria-live="polite">
+      <div className="flex-1 space-y-3 overflow-y-auto bg-panel px-4 py-4" aria-live="polite">
         {msgs.map((m) => {
           if (m.kind === "text") {
             const mine = m.from === "user";
@@ -158,7 +158,7 @@ export default function ChatWidget({ clinic = "Bright Smile Dental" }: { clinic?
                 <p
                   className={
                     mine
-                      ? "max-w-[80%] rounded-2xl rounded-br-sm bg-mint px-4 py-2.5 text-white"
+                      ? "max-w-[80%] rounded-2xl rounded-br-sm bg-mint px-4 py-2.5 text-on-mint"
                       : "max-w-[85%] rounded-2xl rounded-bl-sm bg-chalk px-4 py-2.5 leading-relaxed text-ink"
                   }
                 >
@@ -178,7 +178,7 @@ export default function ChatWidget({ clinic = "Bright Smile Dental" }: { clinic?
                     className={
                       "rounded-full border-2 px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint " +
                       (m.picked === s
-                        ? "border-amber bg-amber text-ink"
+                        ? "border-amber bg-amber text-night"
                         : m.picked
                           ? "border-ink/10 text-ink/30"
                           : "border-amber text-ink hover:bg-amber/20")
@@ -199,8 +199,8 @@ export default function ChatWidget({ clinic = "Bright Smile Dental" }: { clinic?
             );
           }
           return (
-            <div key={m.id} className="flex overflow-hidden rounded-xl bg-ink text-white">
-              <div className="flex w-20 flex-col items-center justify-center border-r-2 border-dashed border-white/30 bg-mint py-4">
+            <div key={m.id} className="flex overflow-hidden rounded-xl bg-chalk text-ink">
+              <div className="flex w-20 flex-col items-center justify-center border-r-2 border-dashed border-night/30 bg-sun py-4 text-night">
                 <span className="text-sm">{m.day}</span>
                 <span className="font-[family-name:var(--font-display)] text-3xl font-bold leading-none">
                   {m.date}
@@ -209,8 +209,8 @@ export default function ChatWidget({ clinic = "Bright Smile Dental" }: { clinic?
               </div>
               <div className="flex-1 px-4 py-4">
                 <p className="font-[family-name:var(--font-display)] text-lg font-semibold">{m.time}</p>
-                <p className="text-sm text-white/80">Cleaning and exam</p>
-                <p className="text-sm text-white/80">Dr. Patel, chair 2</p>
+                <p className="text-sm text-ink/70">Cleaning and exam</p>
+                <p className="text-sm text-ink/70">Dr. Patel, chair 2</p>
               </div>
             </div>
           );
@@ -231,14 +231,14 @@ export default function ChatWidget({ clinic = "Bright Smile Dental" }: { clinic?
         <div ref={endRef} />
       </div>
 
-      <div className="border-t border-ink/10 bg-white px-4 pb-4 pt-3">
+      <div className="border-t border-ink/10 bg-panel px-4 pb-4 pt-3">
         {msgs.length < 3 && (
           <div className="mb-3 flex flex-wrap gap-2">
             {SUGGESTIONS.map((s) => (
               <button
                 key={s}
                 onClick={() => send(s)}
-                className="rounded-full bg-chalk px-3 py-1.5 text-sm text-ink hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-mint"
+                className="rounded-full bg-chalk px-3 py-1.5 text-sm text-ink hover:bg-ink hover:text-on-ink focus-visible:outline-2 focus-visible:outline-mint"
               >
                 {s}
               </button>
@@ -257,12 +257,12 @@ export default function ChatWidget({ clinic = "Bright Smile Dental" }: { clinic?
             onChange={(e) => setInput(e.target.value)}
             placeholder="Type a message"
             aria-label="Type a message"
-            className="min-w-0 flex-1 rounded-full border border-ink/20 px-4 py-2.5 text-ink placeholder:text-ink/40 focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint/30"
+            className="min-w-0 flex-1 rounded-full bg-transparent border border-ink/20 px-4 py-2.5 text-ink placeholder:text-ink/40 focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint/30"
           />
           <button
             type="submit"
             disabled={!input.trim() || typing}
-            className="rounded-full bg-ink px-5 font-medium text-white disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+            className="rounded-full bg-sun px-5 font-medium text-night disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
           >
             Send
           </button>

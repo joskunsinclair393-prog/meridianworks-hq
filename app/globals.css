@@ -10,12 +10,28 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
+}
+
+/* Colour tokens are real CSS variables so a .ui-dark area can flip them. */
+@theme {
   --color-ink: #0a0d12;
   --color-chalk: #f0f3f6;
+  --color-panel: #ffffff;
   --color-mint: #14815a;
+  --color-on-ink: #ffffff;
+  --color-on-mint: #ffffff;
   --color-night: #0a0d12;
   --color-sun: #ffb84d;
   --color-amber: #ffb84d;
+}
+
+.ui-dark {
+  --color-ink: #e9edf2;
+  --color-chalk: #1c232d;
+  --color-panel: #12161d;
+  --color-mint: #3ccf91;
+  --color-on-ink: #0a0d12;
+  --color-on-mint: #06130d;
 }
 
 @media (prefers-color-scheme: dark) {

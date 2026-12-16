@@ -108,12 +108,12 @@ export default function Wizard() {
     setError("");
   }
 
-  const shell = "min-h-screen bg-night text-white";
+  const shell = "ui-dark min-h-screen bg-night text-white";
 
   if (phase === "working") {
     return (
       <main className={shell + " flex items-center justify-center px-5"}>
-        <div className="rounded-3xl bg-white p-10 text-center text-ink shadow-2xl shadow-black/50">
+        <div className="rounded-3xl bg-panel p-10 text-center text-ink ring-1 ring-white/10 shadow-2xl shadow-black/50">
           <p className="font-[family-name:var(--font-display)] text-2xl font-bold">Building your plan…</p>
           <p className="mt-2 text-ink/70" aria-live="polite">Working out what your AI employee will handle for {a.name}.</p>
         </div>
@@ -140,7 +140,7 @@ export default function Wizard() {
 
           <dl className="mt-8 grid gap-px overflow-hidden rounded-2xl bg-ink/10 text-ink ring-1 ring-white/10 sm:grid-cols-2">
             {rows.map(([k, v]) => (
-              <div key={k} className="bg-white px-5 py-4">
+              <div key={k} className="bg-panel px-5 py-4">
                 <dt className="text-sm text-ink/60">{k}</dt>
                 <dd className="mt-0.5 font-medium">{v}</dd>
               </div>
@@ -150,7 +150,7 @@ export default function Wizard() {
           <h2 className="mt-12 font-[family-name:var(--font-display)] text-2xl font-bold sm:text-3xl">What it will handle</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {groups.map((g) => (
-              <div key={g.title} className="rounded-2xl bg-white p-5 text-ink ring-1 ring-white/10">
+              <div key={g.title} className="rounded-2xl bg-panel p-5 text-ink ring-1 ring-white/10">
                 <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold">{g.title}</h3>
                 <ul className="mt-3 space-y-2 text-ink/85">
                   {g.items.map((it) => (
@@ -168,7 +168,7 @@ export default function Wizard() {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <button onClick={restart} className="rounded-full bg-sun px-7 py-3.5 font-semibold text-ink hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
+            <button onClick={restart} className="rounded-full bg-sun px-7 py-3.5 font-semibold text-night hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
               Start over
             </button>
             <Link href="/" className="rounded-full bg-white/10 px-7 py-3.5 font-semibold text-white ring-1 ring-white/25 hover:ring-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
@@ -182,7 +182,7 @@ export default function Wizard() {
 
   const choiceBtn = (on: boolean) =>
     "w-full rounded-2xl px-5 py-3.5 text-left font-medium ring-1 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint " +
-    (on ? "bg-ink text-white ring-ink" : "bg-white ring-ink/15 hover:ring-ink/50");
+    (on ? "bg-ink text-on-ink ring-ink" : "bg-panel ring-ink/15 hover:ring-ink/50");
 
   return (
     <main className={shell + " flex flex-col px-5 pb-10 pt-6"}>
@@ -201,7 +201,7 @@ export default function Wizard() {
         onSubmit={(e) => { e.preventDefault(); next(); }}
         className="mx-auto mt-8 w-full max-w-xl flex-1 motion-safe:animate-[rise_0.25s_ease-out]"
       >
-        <div className="rounded-3xl bg-white p-6 text-ink shadow-2xl shadow-black/50 sm:p-9">
+        <div className="rounded-3xl bg-panel p-6 text-ink shadow-2xl shadow-black/50 ring-1 ring-white/10 sm:p-9">
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{step.q}</h1>
           <p className="mt-2 text-ink/70">{step.hint}</p>
 
@@ -215,7 +215,7 @@ export default function Wizard() {
                 placeholder={step.placeholder}
                 aria-label={step.q}
                 aria-invalid={!!error}
-                className="w-full rounded-2xl border border-ink/20 px-5 py-4 text-lg placeholder:text-ink/35 focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint/30"
+                className="w-full rounded-2xl border border-ink/20 bg-transparent px-5 py-4 text-lg placeholder:text-ink/35 focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint/30"
               />
             )}
             {step.type === "url" && (
@@ -229,7 +229,7 @@ export default function Wizard() {
                   aria-label={step.q}
                   aria-invalid={!!error}
                   inputMode="url"
-                  className="w-full rounded-2xl border border-ink/20 px-5 py-4 text-lg placeholder:text-ink/35 focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint/30 disabled:bg-chalk disabled:opacity-50"
+                  className="w-full rounded-2xl border border-ink/20 bg-transparent px-5 py-4 text-lg placeholder:text-ink/35 focus:border-mint focus:outline-none focus:ring-2 focus:ring-mint/30 disabled:bg-chalk disabled:opacity-50"
                 />
                 <button
                   type="button"
@@ -264,13 +264,13 @@ export default function Wizard() {
               })}
           </div>
 
-          <p role="alert" className="mt-3 min-h-6 text-sm font-medium text-red-700">{error}</p>
+          <p role="alert" className="mt-3 min-h-6 text-sm font-medium text-[#ff8a80]">{error}</p>
 
           <div className="mt-4 flex items-center justify-between">
             <button type="button" onClick={back} disabled={i === 0} className="rounded-full px-5 py-3 font-semibold text-ink/80 hover:text-ink disabled:opacity-0 focus-visible:outline-2 focus-visible:outline-mint">
               Back
             </button>
-            <button type="submit" className="rounded-full bg-ink px-8 py-3.5 font-semibold text-white transition hover:bg-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
+            <button type="submit" className="rounded-full bg-sun px-8 py-3.5 font-semibold text-night transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint">
               {last ? "Build my plan" : "Next"}
             </button>
           </div>
