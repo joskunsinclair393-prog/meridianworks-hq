@@ -1,8 +1,9 @@
-// Photos for the website-building example: the shop owner's own photos of what they sell.
-// Put files in public/photos and set the path here. Leave a value empty to show the drawn stand-in.
+// Photos for the website-building example: AI-generated stand-ins for a shop owner's own photos.
+// Files live in public/photos. Leave a value empty to show the drawn stand-in instead.
 export const PHOTOS = {
-  hero: "",
-  max: "",
-  phone: "",
-  pro: "",
+  hero: "/photos/max.jpg",
+  max: "/photos/max.jpg",
+  detail: "/photos/detail.jpg",
+  phone: "/photos/phone.jpg",
+  pro: "/photos/pro.jpg",
 };

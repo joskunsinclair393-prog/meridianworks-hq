@@ -187,7 +187,7 @@ export default function SiteBuilder() {
           </div>
         </div>
         <p className="relative mx-auto mt-5 w-full max-w-6xl text-xs text-white/50">
-          Scripted demonstration with example photos. {SHOP} is a made-up shop, not linked to Apple, and Puff can&apos;t build websites yet.
+          Scripted demonstration with AI-made example photos. {SHOP} is a made-up shop, not linked to Apple, and Puff can&apos;t build websites yet.
         </p>
       </div>
     </div>
@@ -353,7 +353,7 @@ function MiniSite({ step, f, live }: { step: number; f: number; live: boolean })
           <div className="relative">
             {detail && <ExampleTag />}
             {detail ? (
-              <Shot id="max" alt="AirPods Max, used" fallback={<Headphones size={150} finish="silver" />} className="h-[180px] rounded-xl" />
+              <Shot id="detail" alt="Close-up of light marks on a used AirPods Max ear cup" fallback={<Headphones size={150} finish="silver" />} className="h-[180px] rounded-xl" />
             ) : (
               <span className="grid h-[180px] place-items-center rounded-xl bg-chalk text-xs text-ink/30">Preview</span>
             )}
