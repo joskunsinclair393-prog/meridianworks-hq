@@ -1,8 +1,60 @@
+"use client";
+
 // Puff, Meridian's ghost mascot. Plain SVG, so it stays sharp from tab icon to hero size.
+
+import { useEffect, useId, useRef } from "react";
 
 export type GhostMood = "calm" | "happy" | "thinking" | "surprised" | "wave";
 
-const BODY = "M20 50 A30 30 0 0 1 80 50 V80 q-5 9 -10 0 q-5 -9 -10 0 q-5 9 -10 0 q-5 -9 -10 0 q-5 9 -10 0 q-5 -9 -10 0 Z";
+// Head and body down to just above the hem.
+const BODY = "M20 50 A30 30 0 0 1 80 50 V77 H20 Z";
+// The hem: a strip of waves twice as wide as Puff. It slides sideways and is clipped to the body,
+// so the bottom looks like it ripples.
+const HEM = "M0 76 H120 V80" + " q-5 9 -10 0 q-5 -9 -10 0".repeat(6) + " Z";
+
+// One shared scroll listener tilts every Puff that asks for it, then lets them settle back.
+const leaning = new Set<SVGGElement>();
+let lastY = 0;
+let target = 0;
+let current = 0;
+let frame = 0;
+let listening = false;
+
+function tick() {
+  frame = 0;
+  target *= 0.86;
+  current += (target - current) * 0.18;
+  const a = Math.abs(current);
+  for (const el of leaning) {
+    el.style.transform = `translateY(${-a * 0.6}px) rotate(${current}deg) scale(${1 - a * 0.004}, ${1 + a * 0.006})`;
+  }
+  if (Math.abs(current) > 0.02 || Math.abs(target) > 0.02) frame = requestAnimationFrame(tick);
+}
+
+function onScroll() {
+  const y = window.scrollY;
+  const dy = y - lastY;
+  lastY = y;
+  target = Math.max(-14, Math.min(14, target + dy * 0.12));
+  if (!frame) frame = requestAnimationFrame(tick);
+}
+
+function addLean(el: SVGGElement) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
+  leaning.add(el);
+  if (!listening) {
+    lastY = window.scrollY;
+    window.addEventListener("scroll", onScroll, { passive: true });
+    listening = true;
+  }
+  return () => {
+    leaning.delete(el);
+    if (!leaning.size && listening) {
+      window.removeEventListener("scroll", onScroll);
+      listening = false;
+    }
+  };
+}
 const EYE_Y = 50;
 const GAP = 10;
 const S = 5;
@@ -50,6 +102,8 @@ export default function Ghost({
   glow = true,
   title,
   className = "",
+  lean = false,
+  wiggle = true,
 }: {
   mood?: GhostMood;
   size?: number;
@@ -57,7 +111,18 @@ export default function Ghost({
   glow?: boolean;
   title?: string;
   className?: string;
+  /** Tilt with the page's scroll speed. */
+  lean?: boolean;
+  /** Ripple the hem. */
+  wiggle?: boolean;
 }) {
+  const clip = "ghost-clip-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const body = useRef<SVGGElement>(null);
+  useEffect(() => {
+    if (!lean || !body.current) return;
+    return addLean(body.current);
+  }, [lean]);
+
   return (
     <svg
       viewBox="0 0 100 100"
@@ -73,12 +138,21 @@ export default function Ghost({
         className
       }
     >
+      <defs>
+        <clipPath id={clip}>
+          <rect x="20" y="60" width="60" height="40" />
+        </clipPath>
+      </defs>
+      <g ref={body} style={{ transformOrigin: "50px 82px", transition: "transform 60ms linear" }}>
       {mood === "wave" && (
         <g style={{ transformOrigin: "78px 60px" }} className="motion-safe:animate-[ghost-wave_1s_ease-in-out_infinite]">
           <ellipse cx={83} cy={52} rx={4.5} ry={7.5} fill="#fff" transform="rotate(35 83 52)" />
         </g>
       )}
       <path d={BODY} fill="#fff" />
+      <g clipPath={`url(#${clip})`}>
+        <path d={HEM} fill="#fff" className={wiggle ? "motion-safe:animate-[ghost-hem_1.1s_linear_infinite]" : ""} />
+      </g>
       <circle cx={50 - GAP - 5} cy={EYE_Y + 8} r={3.4} fill={INK} opacity={0.09} />
       <circle cx={50 + GAP + 5} cy={EYE_Y + 8} r={3.4} fill={INK} opacity={0.09} />
       <Eyes mood={mood} />
@@ -89,6 +163,7 @@ export default function Ghost({
           <circle cx={92} cy={13} r={3} />
         </g>
       )}
+      </g>
     </svg>
   );
 }

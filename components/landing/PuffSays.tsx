@@ -32,7 +32,7 @@ export default function PuffSays({
     return (
       <div className={"flex flex-col items-start gap-3 " + className}>
         {bubble}
-        <Ghost mood={mood} size={size} className="ml-2" />
+        <Ghost mood={mood} size={size} className="ml-2" lean />
       </div>
     );
   }
@@ -40,13 +40,13 @@ export default function PuffSays({
     <div className={"flex items-end gap-3 " + className}>
       {side === "right" ? (
         <>
-          <Ghost mood={mood} size={size} />
+          <Ghost mood={mood} size={size} lean />
           {bubble}
         </>
       ) : (
         <>
           {bubble}
-          <Ghost mood={mood} size={size} />
+          <Ghost mood={mood} size={size} lean />
         </>
       )}
     </div>
