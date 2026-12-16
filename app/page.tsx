@@ -3,6 +3,7 @@ import Nav from "@/components/landing/Nav";
 import Scroller from "@/components/landing/Scroller";
 import Details from "@/components/landing/Details";
 import Upcoming from "@/components/landing/Upcoming";
+import SiteBuilder from "@/components/landing/SiteBuilder";
 import PuffSays from "@/components/landing/PuffSays";
 
 export default function Home() {
@@ -25,6 +26,17 @@ export default function Home() {
       </section>
 
       <Scroller />
+
+      <section className="mx-auto max-w-6xl px-5 pt-24 sm:px-10 sm:pt-32">
+        <h2 className="max-w-3xl font-[family-name:var(--font-display)] text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
+          No website yet? I&apos;ll build one.
+        </h2>
+        <PuffSays mood="happy" size={64} className="mt-8" bubbleClassName="max-w-md">
+          Here&apos;s how I&apos;d build a shop that sells custom golf balls. Keep scrolling.
+        </PuffSays>
+      </section>
+
+      <SiteBuilder />
 
       <Details />
 
