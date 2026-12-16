@@ -48,7 +48,6 @@ import {
   CircleDollarSign,
   CircleX,
   Clapperboard,
-  Clock,
   Command,
   Copy,
   Cpu,
@@ -80,7 +79,6 @@ import {
   Reply,
   Rocket,
   Send,
-  Server,
   ShieldCheck,
   Sparkles,
   Tag,
@@ -116,6 +114,9 @@ interface Approval {
   summary: string;
   draft: string;
   meta: string; // e.g. cost, recipient
+  tiles: { label: string; value: string; sub: string }[]; // key facts shown on the focus card
+  why: string; // Meridian's reasoning, shown to the approver
+  due?: string; // deadline label, e.g. "Fare hold expires in 6h"
   confidence: number; // 0-100, Meridian's confidence in the action
   risk: "low" | "medium" | "high";
   createdAt: string;
@@ -207,61 +208,88 @@ interface NotificationItem {
 /** Actions Meridian has prepared and is waiting on human sign-off for. */
 export const MOCK_APPROVALS: Approval[] = [
   {
-    id: "apv_7f21",
-    kind: "email",
-    title: "Send Q3 Partnership Proposal to Acme Corp",
-    summary: "Proposal deck + cover email to Daniel Reyes (VP Partnerships). Pricing tier B, 18-month term.",
-    draft:
-      "Hi Daniel,\n\nThanks again for the time on Tuesday. As promised, attached is our Q3 partnership proposal covering the co-marketing program, the revenue-share model (tier B, 18 months) and the integration timeline.\n\nHappy to walk your team through it on a 30-minute call next week.\n\nBest,\nAlex",
-    meta: "To: daniel.reyes@acmecorp.com · 1 attachment",
-    confidence: 94,
-    risk: "medium",
-    createdAt: "13:42",
-    status: "pending",
-  },
-  {
     id: "apv_7f22",
     kind: "travel",
     title: "Confirm Flight QF11 to Los Angeles ($1,420)",
-    summary: "Qantas QF11 SYD → LAX, Mon 12 Jan, 11:35. Premium Economy, seat 31A, matches travel policy.",
+    summary: "Matches travel policy. Refundable premium economy fare, window seat 31A, one checked bag.",
     draft: "Booking: Qantas QF11 · SYD 11:35 → LAX 06:30 (+0)\nClass: Premium Economy · Seat 31A\nFare: $1,420 AUD (refundable, 1 checked bag)\nCharge to: Corporate Amex ••4410",
     meta: "$1,420 · Corporate Amex ••4410",
+    tiles: [
+      { label: "Route", value: "SYD → LAX", sub: "Mon 12 Jan · 11:35" },
+      { label: "Cost", value: "$1,420", sub: "Amex ••4410" },
+    ],
+    why: "Cheapest refundable premium economy fare. Lands before your Tuesday Acme meeting, and the fare has risen twice this week.",
+    due: "Fare hold expires in 6h",
     confidence: 88,
     risk: "high",
     createdAt: "13:51",
     status: "pending",
   },
   {
-    id: "apv_7f23",
-    kind: "video",
-    title: "Publish 'Product Launch v2.0' to YouTube",
-    summary: "4:12 launch video, thumbnail variant B, scheduled 09:00 AEDT. Cross-post clip to LinkedIn.",
-    draft: "Title: Meridian v2.0 — Your Company, On Autopilot\nVisibility: Public · Premiere at 09:00 AEDT\nPlaylists: Product Updates\nEnd screen: Book a demo",
-    meta: "YouTube + LinkedIn · 09:00 AEDT tomorrow",
-    confidence: 91,
-    risk: "low",
-    createdAt: "14:03",
+    id: "apv_7f21",
+    kind: "email",
+    title: "Send Q3 Partnership Proposal to Acme Corp",
+    summary: "Proposal deck and cover email to Daniel Reyes (VP Partnerships). Pricing tier B, 18-month term.",
+    draft:
+      "Hi Daniel,\n\nThanks again for the time on Tuesday. As promised, attached is our Q3 partnership proposal covering the co-marketing program, the revenue-share model (tier B, 18 months) and the integration timeline.\n\nHappy to walk your team through it on a 30-minute call next week.\n\nBest,\nAlex",
+    meta: "To: daniel.reyes@acmecorp.com · 1 attachment",
+    tiles: [
+      { label: "Recipient", value: "Daniel Reyes", sub: "VP Partnerships, Acme" },
+      { label: "Attachment", value: "Proposal deck", sub: "Q3_Acme_Proposal.pdf" },
+    ],
+    why: "Daniel asked for the integration timeline and SLA this morning. Both are now in the deck, and he's most responsive before noon.",
+    confidence: 94,
+    risk: "medium",
+    createdAt: "13:42",
     status: "pending",
   },
   {
     id: "apv_7f24",
     kind: "payment",
     title: "Pay invoice #INV-2291 from Northwind Studio ($3,800)",
-    summary: "Video editing retainer for December. Matches PO-118 and contract rate. Due in 2 days.",
+    summary: "Video editing retainer for December. Matches PO-118 and the contract rate.",
     draft: "Payee: Northwind Studio Pty Ltd\nAmount: $3,800.00 AUD\nReference: INV-2291 / PO-118\nMethod: Stripe Treasury → ACH",
     meta: "$3,800 · Stripe Treasury",
+    tiles: [
+      { label: "Amount", value: "$3,800", sub: "Stripe Treasury → ACH" },
+      { label: "Matched to", value: "PO-118", sub: "Contract rate verified" },
+    ],
+    why: "Amount, payee and bank details match the purchase order and the last three payments. Paying today avoids a late fee.",
+    due: "Due in 2 days",
     confidence: 97,
     risk: "medium",
     createdAt: "14:09",
     status: "pending",
   },
   {
+    id: "apv_7f23",
+    kind: "video",
+    title: "Publish 'Product Launch v2.0' to YouTube",
+    summary: "4:12 launch video with thumbnail variant B. Premieres at 09:00 AEDT, with a clip cross-posted to LinkedIn.",
+    draft: "Title: Meridian v2.0 — Your Company, On Autopilot\nVisibility: Public · Premiere at 09:00 AEDT\nPlaylists: Product Updates\nEnd screen: Book a demo",
+    meta: "YouTube + LinkedIn · 09:00 AEDT tomorrow",
+    tiles: [
+      { label: "Platforms", value: "YouTube + LinkedIn", sub: "Premiere + clip" },
+      { label: "Goes live", value: "Tomorrow 09:00", sub: "AEDT" },
+    ],
+    why: "Thumbnail B tested 34% better on click-through. 09:00 is your channel's best-performing slot this quarter.",
+    confidence: 91,
+    risk: "low",
+    createdAt: "14:03",
+    status: "pending",
+  },
+  {
     id: "apv_7f25",
     kind: "calendar",
     title: "Reschedule board prep with Priya to Thursday 15:00",
-    summary: "Conflicts with Acme call. Priya's calendar shows Thursday 15:00–16:00 free.",
+    summary: "It conflicts with the Acme call. Priya's calendar shows Thursday 15:00–16:00 free.",
     draft: "Move: Board Prep (60 min)\nFrom: Wed 15:00 → To: Thu 15:00\nAttendees notified with note: \"Shifting a day to make room for Acme — same agenda.\"",
     meta: "1 attendee · Google Calendar",
+    tiles: [
+      { label: "From", value: "Wed 15:00", sub: "Conflicts with Acme" },
+      { label: "To", value: "Thu 15:00", sub: "Priya is free" },
+    ],
+    why: "The board deck is due Thursday end of day, so a Thursday afternoon slot still leaves time for edits.",
     confidence: 82,
     risk: "low",
     createdAt: "14:12",
@@ -765,22 +793,22 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cx("rounded-xl border border-zinc-800 bg-zinc-900/80 backdrop-blur-md", className)}>{children}</div>
+    <div className={cx("rounded-2xl border border-white/[.06] bg-[#111113]/90 shadow-[inset_0_1px_0_rgba(255,255,255,.04)] backdrop-blur-md", className)}>{children}</div>
   );
 }
 
 function CardHeader({ icon: Icon, title, subtitle, right }: { icon?: LucideIcon; title: string; subtitle?: string; right?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-zinc-800/80 px-4 py-3">
+    <div className="flex items-center justify-between gap-3 border-b border-white/[.05] px-4 py-3.5">
       <div className="flex min-w-0 items-center gap-2.5">
         {Icon && (
-          <span className="grid size-7 shrink-0 place-items-center rounded-md border border-zinc-800 bg-zinc-950 text-zinc-400">
+          <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-white/[.05] text-zinc-400">
             <Icon className="size-3.5" />
           </span>
         )}
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-medium text-zinc-100">{title}</h3>
-          {subtitle && <p className="truncate text-xs text-zinc-500">{subtitle}</p>}
+          <h3 className="truncate text-sm font-semibold text-zinc-100">{title}</h3>
+          {subtitle && <p className="truncate text-xs text-zinc-400">{subtitle}</p>}
         </div>
       </div>
       {right}
@@ -814,7 +842,7 @@ function Button({
 }) {
   const variants: Record<BtnVariant, string> = {
     primary: "bg-indigo-500 text-white hover:bg-indigo-400 shadow-[0_0_0_1px_rgba(99,102,241,.5),0_8px_24px_-8px_rgba(99,102,241,.6)]",
-    secondary: "border border-zinc-800 bg-zinc-900 text-zinc-200 hover:border-zinc-700 hover:bg-zinc-800",
+    secondary: "border border-white/[.07] bg-zinc-900 text-zinc-200 hover:border-zinc-700 hover:bg-zinc-800",
     ghost: "text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100",
     danger: "border border-rose-500/20 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20",
     success: "bg-emerald-500 text-zinc-950 hover:bg-emerald-400",
@@ -896,15 +924,15 @@ function Modal({ open, onClose, title, children, footer }: { open: boolean; onCl
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center p-4">
       <div className="mrd-fade absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label={title} className="mrd-pop relative w-full max-w-lg rounded-xl border border-zinc-800 bg-zinc-900 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
+      <div role="dialog" aria-modal="true" aria-label={title} className="mrd-pop relative w-full max-w-lg rounded-xl border border-white/[.07] bg-zinc-900 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-white/[.07] px-4 py-3">
           <h3 className="text-sm font-medium text-zinc-100">{title}</h3>
           <button onClick={onClose} className="rounded-md p-1 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200" aria-label="Close">
             <X className="size-4" />
           </button>
         </div>
         <div className="p-4">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-zinc-800 px-4 py-3">{footer}</div>}
+        {footer && <div className="flex justify-end gap-2 border-t border-white/[.07] px-4 py-3">{footer}</div>}
       </div>
     </div>
   );
@@ -912,10 +940,10 @@ function Modal({ open, onClose, title, children, footer }: { open: boolean; onCl
 
 function SectionTitle({ eyebrow, title, right }: { eyebrow: string; title: string; right?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <p className="font-mono text-[11px] tracking-wider text-indigo-400 uppercase">{eyebrow}</p>
-        <h1 className="mt-1 text-xl font-semibold tracking-tight text-zinc-50 sm:text-2xl">{title}</h1>
+        <p className="text-[13px] text-zinc-400">{eyebrow}</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-zinc-50 sm:text-[32px] sm:leading-tight">{title}</h1>
       </div>
       {right}
     </div>
@@ -936,90 +964,112 @@ const NAV: { id: TabId; label: string; icon: LucideIcon }[] = [
 
 function MeridianLogo() {
   return (
-    <div className="relative grid size-8 place-items-center rounded-lg bg-gradient-to-br from-indigo-400 to-violet-600 shadow-[0_0_24px_-4px_rgba(99,102,241,.8)]">
-      <svg viewBox="0 0 24 24" className="size-4 text-white" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-        <circle cx="12" cy="12" r="8.5" opacity=".45" />
-        <path d="M12 3.5v17M5 12c2.5-3 11.5-3 14 0" />
+    <div className="relative grid size-8 shrink-0 place-items-center rounded-[9px] bg-indigo-500 shadow-[0_0_24px_-4px_rgba(99,102,241,.75),inset_0_1px_0_rgba(255,255,255,.25)]">
+      <svg viewBox="0 0 24 24" className="size-[15px] text-white" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+        <path d="M12 3v18M4 12c3-3.5 13-3.5 16 0" />
       </svg>
     </div>
   );
 }
 
+/**
+ * Navigation. On desktop (lg+) it is a slim icon rail with hover labels;
+ * on smaller screens it slides in as a full-width menu with labels.
+ */
 function Sidebar({ tab, onSelect, hoursSaved, pending, unreadUrgent, open, onClose }: { tab: TabId; onSelect: (t: TabId) => void; hoursSaved: number; pending: number; unreadUrgent: number; open: boolean; onClose: () => void }) {
   return (
     <>
       {open && <div className="mrd-fade fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={onClose} />}
       <aside
         className={cx(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-zinc-800 bg-zinc-950/95 backdrop-blur-md transition-transform duration-300 lg:static lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-white/[.06] bg-[#0b0b0d]/95 backdrop-blur-md transition-transform duration-300 lg:static lg:w-[72px] lg:translate-x-0 lg:items-center",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <div className="flex items-center gap-3 px-4 pt-5 pb-4">
-          <MeridianLogo />
-          <div className="min-w-0">
+        <div className="flex items-center gap-3 px-4 pt-4 pb-5 lg:px-0">
+          <div className="group relative">
+            <MeridianLogo />
+            <span className="absolute -right-0.5 -bottom-0.5 flex size-2.5 rounded-full border-2 border-[#0b0b0d] bg-emerald-400" />
+            <RailTip>Meridian Core: Online</RailTip>
+          </div>
+          <div className="min-w-0 lg:hidden">
             <p className="text-[15px] font-semibold tracking-tight text-zinc-50">Meridian</p>
-            <p className="flex items-center gap-1.5 font-mono text-[10px] text-emerald-400">
-              <span className="relative flex size-1.5">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
-              </span>
-              Meridian Core: Online
-            </p>
+            <p className="text-xs text-emerald-400">Meridian Core: Online</p>
           </div>
           <button onClick={onClose} className="ml-auto rounded-md p-1 text-zinc-500 hover:text-zinc-200 lg:hidden" aria-label="Close menu">
             <X className="size-4" />
           </button>
         </div>
 
-        <nav className="mt-2 flex-1 space-y-0.5 px-2">
-          <p className="px-2 pb-2 font-mono text-[10px] tracking-wider text-zinc-600 uppercase">Workspace</p>
-          {NAV.map((n, i) => {
+        <nav className="flex-1 space-y-1 px-3 lg:px-0" aria-label="Main">
+          {NAV.map((n) => {
             const active = tab === n.id;
             const badge = n.id === "command" ? pending : n.id === "inbox" ? unreadUrgent : 0;
             return (
               <button
                 key={n.id}
                 onClick={() => onSelect(n.id)}
+                aria-label={n.label}
+                aria-current={active ? "page" : undefined}
                 className={cx(
-                  "group relative flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors",
-                  active ? "bg-indigo-500/10 text-zinc-50" : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100",
+                  "group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors lg:size-11 lg:justify-center lg:px-0 lg:py-0",
+                  active ? "bg-indigo-500/15 text-indigo-200" : "text-zinc-400 hover:bg-white/[.05] hover:text-zinc-100",
                 )}
               >
-                {active && <span className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-indigo-400" />}
-                <n.icon className={cx("size-4 shrink-0", active ? "text-indigo-400" : "text-zinc-500 group-hover:text-zinc-300")} />
-                <span className="flex-1 truncate">{n.label}</span>
-                {badge > 0 ? (
-                  <span className={cx("rounded-md px-1.5 font-mono text-[10px]", n.id === "command" ? "bg-amber-500/15 text-amber-300" : "bg-rose-500/15 text-rose-300")}>{badge}</span>
-                ) : (
-                  <span className="font-mono text-[10px] text-zinc-700 opacity-0 group-hover:opacity-100">{i + 1}</span>
+                <n.icon className="size-[18px] shrink-0" />
+                <span className="flex-1 truncate lg:hidden">{n.label}</span>
+                {badge > 0 && (
+                  <span
+                    className={cx(
+                      "grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] font-bold lg:absolute lg:top-1 lg:right-1",
+                      n.id === "command" ? "bg-amber-500 text-zinc-950" : "bg-rose-500 text-white",
+                    )}
+                  >
+                    {badge}
+                  </span>
                 )}
+                <RailTip>{n.label}</RailTip>
               </button>
             );
           })}
         </nav>
 
-        {/* Quick stats widget */}
-        <div className="m-3 rounded-xl border border-zinc-800 bg-gradient-to-b from-zinc-900 to-zinc-900/40 p-3.5">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-zinc-500">Hours saved this week</p>
-            <TrendingUp className="size-3.5 text-emerald-400" />
-          </div>
-          <p className="mt-1 font-mono text-2xl font-semibold text-zinc-50 tabular-nums">
-            {hoursSaved.toFixed(1)}
-            <span className="ml-1 text-sm text-zinc-500">h</span>
+        {/* Quick stats: full card on mobile, compact chips on the rail */}
+        <div className="m-3 rounded-2xl border border-white/[.06] bg-[#111113] p-3.5 lg:hidden">
+          <p className="text-xs text-zinc-400">Hours saved this week</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-zinc-50 tabular-nums">
+            {hoursSaved.toFixed(1)}h <span className="text-xs font-medium text-emerald-400">+18%</span>
           </p>
-          <ProgressBar value={(hoursSaved / 40) * 100} tone="emerald" />
-          <p className="mt-1 font-mono text-[10px] text-zinc-600">Goal: 40h · +18% vs last week</p>
-          <button onClick={() => onSelect("command")} className="mt-3 flex w-full items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-2 text-xs text-zinc-300 transition-colors hover:border-amber-500/40">
+          <button onClick={() => onSelect("command")} className="mt-3 flex w-full items-center justify-between rounded-xl bg-white/[.04] px-3 py-2 text-xs text-zinc-300 hover:bg-white/[.07]">
             <span className="flex items-center gap-2">
               <ShieldCheck className="size-3.5 text-amber-400" /> Pending approvals
             </span>
-            <span className={cx("rounded-md px-1.5 py-0.5 font-mono text-[11px]", pending ? "bg-amber-500 text-zinc-950" : "bg-zinc-800 text-zinc-500")}>{pending}</span>
+            <span className={cx("rounded-md px-1.5 py-0.5 text-[11px] font-semibold", pending ? "bg-amber-500 text-zinc-950" : "bg-zinc-800 text-zinc-500")}>{pending}</span>
+          </button>
+        </div>
+        <div className="hidden flex-col items-center gap-2 pb-4 lg:flex">
+          <div className="group relative flex w-14 flex-col items-center rounded-xl bg-white/[.04] py-2">
+            <TrendingUp className="size-3.5 text-emerald-400" />
+            <span className="mt-1 text-[11px] font-semibold text-zinc-100 tabular-nums">{Math.round(hoursSaved)}h</span>
+            <RailTip>{hoursSaved.toFixed(1)} hours saved this week</RailTip>
+          </div>
+          <button onClick={() => onSelect("command")} aria-label={`${pending} pending approvals`} className="group relative flex w-14 flex-col items-center rounded-xl bg-white/[.04] py-2 hover:bg-white/[.07]">
+            <ShieldCheck className="size-3.5 text-amber-400" />
+            <span className={cx("mt-1 text-[11px] font-semibold tabular-nums", pending ? "text-amber-300" : "text-zinc-500")}>{pending}</span>
+            <RailTip>Pending approvals</RailTip>
           </button>
         </div>
       </aside>
     </>
+  );
+}
+
+/** Hover label for icon-rail items (desktop only). */
+function RailTip({ children }: { children: ReactNode }) {
+  return (
+    <span className="pointer-events-none absolute top-1/2 left-full z-50 ml-3 hidden -translate-y-1/2 rounded-lg border border-white/[.08] bg-zinc-900 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-zinc-100 opacity-0 shadow-xl transition-opacity group-hover:opacity-100 lg:block">
+      {children}
+    </span>
   );
 }
 
@@ -1067,7 +1117,7 @@ function CommandBar({ onRoute, onMenu, drawerOpen, onToggleDrawer, notifications
   ];
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-zinc-800 bg-zinc-950/80 px-3 backdrop-blur-md sm:px-4">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-white/[.06] bg-[#09090b]/80 px-3 backdrop-blur-md sm:px-4">
       <button onClick={onMenu} className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100 lg:hidden" aria-label="Open menu">
         <Menu className="size-4" />
       </button>
@@ -1080,7 +1130,7 @@ function CommandBar({ onRoute, onMenu, drawerOpen, onToggleDrawer, notifications
           }}
           className={cx(
             "flex h-9 items-center gap-2 rounded-lg border bg-zinc-900/80 px-3 transition-all",
-            focused ? "border-indigo-500/60 shadow-[0_0_0_3px_rgba(99,102,241,.15)]" : "border-zinc-800",
+            focused ? "border-indigo-500/60 shadow-[0_0_0_3px_rgba(99,102,241,.15)]" : "border-white/[.07]",
           )}
         >
           {busy ? <LoaderCircle className="size-4 shrink-0 animate-spin text-indigo-400" /> : <Sparkles className="size-4 shrink-0 text-indigo-400" />}
@@ -1099,8 +1149,8 @@ function CommandBar({ onRoute, onMenu, drawerOpen, onToggleDrawer, notifications
           </kbd>
         </form>
         {focused && !value && !busy && (
-          <div className="mrd-pop absolute inset-x-0 top-11 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 shadow-2xl">
-            <p className="px-3 pt-2.5 pb-1 font-mono text-[10px] tracking-wider text-zinc-600 uppercase">Try asking</p>
+          <div className="mrd-pop absolute inset-x-0 top-11 overflow-hidden rounded-xl border border-white/[.07] bg-zinc-900 shadow-2xl">
+            <p className="px-3 pt-2.5 pb-1 text-xs font-medium text-zinc-400">Try asking</p>
             {suggestions.map((s) => (
               <button key={s.text} onMouseDown={(e) => e.preventDefault()} onClick={() => submit(s.text)} className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-zinc-300 hover:bg-zinc-800">
                 <s.icon className="size-3.5 text-zinc-500" />
@@ -1122,7 +1172,7 @@ function CommandBar({ onRoute, onMenu, drawerOpen, onToggleDrawer, notifications
         >
           {drawerOpen ? <PanelRightClose className="size-4" /> : <PanelRightOpen className="size-4" />}
         </button>
-        <div className="ml-1 grid size-8 place-items-center rounded-full bg-gradient-to-br from-zinc-700 to-zinc-800 text-xs font-semibold text-zinc-200 ring-1 ring-zinc-700">AM</div>
+        <div className="ml-1 hidden size-8 place-items-center rounded-full sm:grid bg-gradient-to-br from-zinc-700 to-zinc-800 text-xs font-semibold text-zinc-200 ring-1 ring-zinc-700">AM</div>
       </div>
     </header>
   );
@@ -1150,8 +1200,8 @@ function NotificationBell({ notifications, setNotifications }: { notifications: 
         {unread > 0 && <span className="absolute top-1 right-1 grid size-3.5 place-items-center rounded-full bg-rose-500 font-mono text-[9px] font-bold text-white">{unread}</span>}
       </button>
       {open && (
-        <div className="mrd-pop absolute right-0 top-11 w-80 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 shadow-2xl">
-          <div className="flex items-center justify-between border-b border-zinc-800 px-3 py-2.5">
+        <div className="mrd-pop absolute right-0 top-11 w-80 overflow-hidden rounded-xl border border-white/[.07] bg-zinc-900 shadow-2xl">
+          <div className="flex items-center justify-between border-b border-white/[.07] px-3 py-2.5">
             <p className="text-sm font-medium text-zinc-100">Autonomous actions</p>
             <button onClick={() => setNotifications((ns) => ns.map((n) => ({ ...n, read: true })))} className="text-xs text-indigo-400 hover:text-indigo-300">
               Mark all read
@@ -1168,7 +1218,7 @@ function NotificationBell({ notifications, setNotifications }: { notifications: 
                     goTo(n.tab);
                     setOpen(false);
                   }}
-                  className="flex w-full items-start gap-2.5 border-b border-zinc-800/60 px-3 py-2.5 text-left hover:bg-zinc-800/60"
+                  className="flex w-full items-start gap-2.5 border-b border-white/[.05] px-3 py-2.5 text-left hover:bg-zinc-800/60"
                 >
                   <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-zinc-800 text-zinc-400">
                     <Icon className="size-3" />
@@ -1188,12 +1238,12 @@ function NotificationBell({ notifications, setNotifications }: { notifications: 
   );
 }
 
-const LOG_STYLE: Record<LogEntry["level"], { tag: string; c: string }> = {
-  info: { tag: "THINK", c: "text-zinc-400" },
-  action: { tag: "ACT", c: "text-indigo-300" },
-  api: { tag: "API", c: "text-sky-300" },
-  warn: { tag: "WARN", c: "text-amber-300" },
-  success: { tag: "DONE", c: "text-emerald-300" },
+const LOG_STYLE: Record<LogEntry["level"], { tag: string; c: string; dot: string }> = {
+  info: { tag: "Thinking", c: "text-zinc-400", dot: "bg-zinc-500" },
+  action: { tag: "Action", c: "text-indigo-300", dot: "bg-indigo-400" },
+  api: { tag: "API", c: "text-sky-300", dot: "bg-sky-400" },
+  warn: { tag: "Warning", c: "text-amber-300", dot: "bg-amber-400" },
+  success: { tag: "Done", c: "text-emerald-300", dot: "bg-emerald-400" },
 };
 
 function LiveActivityDrawer({ open, onClose, logs, paused, setPaused }: { open: boolean; onClose: () => void; logs: LogEntry[]; paused: boolean; setPaused: (v: boolean) => void }) {
@@ -1207,11 +1257,11 @@ function LiveActivityDrawer({ open, onClose, logs, paused, setPaused }: { open: 
       {open && <div className="mrd-fade fixed inset-0 z-40 bg-black/50 xl:hidden" onClick={onClose} />}
       <aside
         className={cx(
-          "fixed inset-y-0 right-0 z-50 flex w-[340px] max-w-[90vw] flex-col border-l border-zinc-800 bg-zinc-950/95 backdrop-blur-md transition-all duration-300 xl:static xl:z-auto",
+          "fixed inset-y-0 right-0 z-50 flex w-[340px] max-w-[90vw] flex-col border-l border-white/[.07] bg-[#0b0b0d]/95 backdrop-blur-md transition-all duration-300 xl:static xl:z-auto",
           open ? "translate-x-0 xl:w-[340px]" : "translate-x-full xl:w-0 xl:translate-x-0 xl:overflow-hidden xl:border-l-0",
         )}
       >
-        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-zinc-800 px-4">
+        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-white/[.07] px-4">
           <Terminal className="size-4 text-indigo-400" />
           <p className="text-sm font-medium whitespace-nowrap text-zinc-100">Meridian Live Activity</p>
           <span className="ml-1 flex items-center gap-1 rounded-full bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] text-emerald-400">
@@ -1222,22 +1272,29 @@ function LiveActivityDrawer({ open, onClose, logs, paused, setPaused }: { open: 
             <X className="size-4" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-3 py-3 font-mono text-[11.5px] leading-relaxed">
-          {logs.map((l) => (
-            <div key={l.id} className="mrd-in group flex gap-2 rounded px-1.5 py-1 hover:bg-zinc-900">
-              <span className="shrink-0 text-zinc-600">[{l.time}]</span>
-              <span className={cx("w-10 shrink-0 text-[10px] leading-[18px]", LOG_STYLE[l.level].c)}>{LOG_STYLE[l.level].tag}</span>
-              <span className="min-w-0 text-zinc-300">{l.text}</span>
+        <div className="flex-1 overflow-y-auto px-4 py-4">
+          {logs.map((l, i) => (
+            <div key={l.id} className="mrd-in flex gap-3">
+              <div className="flex flex-col items-center">
+                <span className={cx("mt-[5px] size-2 shrink-0 rounded-full", LOG_STYLE[l.level].dot)} />
+                {i < logs.length - 1 && <span className="w-px flex-1 bg-white/[.07]" />}
+              </div>
+              <div className="min-w-0 pb-4">
+                <p className="text-[13px] leading-snug break-words text-zinc-300">{l.text}</p>
+                <p className="mt-0.5 font-mono text-[11px] text-zinc-500">
+                  {l.time} · <span className={LOG_STYLE[l.level].c}>{LOG_STYLE[l.level].tag}</span>
+                </p>
+              </div>
             </div>
           ))}
-          <div ref={endRef} className="flex items-center gap-2 px-1.5 py-1 text-zinc-600">
-            <span className="text-indigo-400">❯</span>
-            <span className="inline-block h-3.5 w-1.5 animate-pulse bg-indigo-400/70" />
+          <div ref={endRef} className="flex items-center gap-2 pl-0.5 text-zinc-600">
+            <LoaderCircle className={cx("size-3 text-indigo-400", !paused && "animate-spin")} />
+            <span className="text-xs">{paused ? "Paused" : "Listening for events…"}</span>
           </div>
         </div>
-        <div className="flex shrink-0 items-center justify-between border-t border-zinc-800 px-4 py-2.5 font-mono text-[10px] text-zinc-500">
+        <div className="flex shrink-0 items-center justify-between border-t border-white/[.07] px-4 py-2.5 font-mono text-[10px] text-zinc-500">
           <span>{logs.length} events · ws://core.meridian</span>
-          <button onClick={() => setPaused(!paused)} className="rounded border border-zinc-800 px-2 py-0.5 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200">
+          <button onClick={() => setPaused(!paused)} className="rounded border border-white/[.07] px-2 py-0.5 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200">
             {paused ? "Resume" : "Pause"}
           </button>
         </div>
@@ -1259,7 +1316,7 @@ function ToastStack({ toasts, dismiss }: { toasts: Toast[]; dismiss: (id: string
       {toasts.map((t) => {
         const { I, c } = icon[t.tone];
         return (
-          <div key={t.id} className="mrd-toast pointer-events-auto flex items-start gap-3 rounded-xl border border-zinc-800 bg-zinc-900/95 p-3 shadow-2xl backdrop-blur-md">
+          <div key={t.id} className="mrd-toast pointer-events-auto flex items-start gap-3 rounded-xl border border-white/[.07] bg-zinc-900/95 p-3 shadow-2xl backdrop-blur-md">
             <I className={cx("mt-0.5 size-4 shrink-0", c)} />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-zinc-100">{t.title}</p>
@@ -1279,29 +1336,130 @@ function ToastStack({ toasts, dismiss }: { toasts: Toast[]; dismiss: (id: string
  * 6a. MODULE — Command Center
  * ========================================================================== */
 
-const KIND_META: Record<ApprovalKind, { icon: LucideIcon; label: string; tone: PillTone }> = {
-  email: { icon: Mail, label: "Email", tone: "indigo" },
-  travel: { icon: Plane, label: "Travel", tone: "amber" },
-  video: { icon: Clapperboard, label: "Publish", tone: "emerald" },
-  payment: { icon: CircleDollarSign, label: "Payment", tone: "rose" },
-  calendar: { icon: CalendarDays, label: "Calendar", tone: "zinc" },
+const KIND_META: Record<ApprovalKind, { icon: LucideIcon; label: string; tone: PillTone; dot: string }> = {
+  email: { icon: Mail, label: "Email", tone: "indigo", dot: "bg-indigo-400" },
+  travel: { icon: Plane, label: "Travel", tone: "amber", dot: "bg-amber-400" },
+  video: { icon: Clapperboard, label: "Publish", tone: "emerald", dot: "bg-emerald-400" },
+  payment: { icon: CircleDollarSign, label: "Payment", tone: "rose", dot: "bg-rose-400" },
+  calendar: { icon: CalendarDays, label: "Calendar", tone: "zinc", dot: "bg-zinc-400" },
 };
 
-function KpiCard({ icon: Icon, label, value, delta, tone, onClick }: { icon: LucideIcon; label: string; value: number | string; delta: string; tone: "rose" | "indigo" | "emerald" | "amber"; onClick: () => void }) {
-  const ring = { rose: "text-rose-400 bg-rose-500/10", indigo: "text-indigo-400 bg-indigo-500/10", emerald: "text-emerald-400 bg-emerald-500/10", amber: "text-amber-400 bg-amber-500/10" }[tone];
+const CAROUSEL_GAP = 16; // px, must match the track's gap-4
+
+function Kbd({ children, className }: { children: ReactNode; className?: string }) {
+  return <kbd className={cx("ml-1.5 rounded px-1 font-mono text-[10px] font-medium opacity-70", className)}>{children}</kbd>;
+}
+
+/** One approval, shown as a large focus card inside the carousel. */
+function ApprovalFocusCard({ a, index, total, active, onApprove, onEdit, onReject, onSkip }: {
+  a: Approval;
+  index: number;
+  total: number;
+  active: boolean;
+  onApprove: () => void;
+  onEdit: () => void;
+  onReject: () => void;
+  onSkip: () => void;
+}) {
+  const k = KIND_META[a.kind];
+  const executing = a.status === "executing";
+  const [showDraft, setShowDraft] = useState(false);
   return (
-    <button onClick={onClick} className="group text-left">
-      <Card className="relative overflow-hidden p-4 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-zinc-700">
-        <div className="flex items-center justify-between">
-          <span className={cx("grid size-8 place-items-center rounded-lg", ring)}>
-            <Icon className="size-4" />
-          </span>
-          <ArrowUpRight className="size-4 text-zinc-700 transition-colors group-hover:text-zinc-400" />
+    <section
+      aria-label={`Task ${index + 1} of ${total}: ${a.title}`}
+      className={cx(
+        "relative flex w-full shrink-0 snap-center snap-always flex-col overflow-hidden rounded-[18px] border bg-[#131316] transition-[border-color,box-shadow,opacity] duration-300",
+        active
+          ? "border-indigo-500/40 shadow-[0_0_0_4px_rgba(99,102,241,.07),0_24px_60px_-24px_rgba(0,0,0,.8),inset_0_1px_0_rgba(255,255,255,.05)]"
+          : "border-white/[.06] opacity-50",
+      )}
+    >
+      <div className="flex flex-wrap items-center gap-2 px-5 pt-5 sm:px-7 sm:pt-6">
+        <Pill tone={k.tone} className="px-2.5 py-1 text-xs">
+          <k.icon className="size-3" />
+          {k.label}
+        </Pill>
+        {a.due && (
+          <Pill tone="rose" className="px-2.5 py-1 text-xs">
+            {a.due}
+          </Pill>
+        )}
+        {a.edited && (
+          <Pill tone="indigo" className="px-2.5 py-1 text-xs">
+            Edited
+          </Pill>
+        )}
+        <span className="ml-auto font-mono text-xs text-zinc-500">
+          {index + 1} of {total}
+        </span>
+      </div>
+
+      <h2 className="mt-3.5 px-5 text-xl font-semibold tracking-[-0.02em] text-zinc-50 sm:px-7 sm:text-2xl">{a.title}</h2>
+      <p className="mt-1.5 px-5 text-[15px] leading-relaxed text-zinc-400 sm:px-7">{a.summary}</p>
+
+      <div className="mt-5 grid grid-cols-1 gap-2.5 px-5 sm:grid-cols-3 sm:px-7">
+        {a.tiles.map((t) => (
+          <div key={t.label} className="min-w-0 rounded-xl bg-[#0d0d10] p-3.5">
+            <p className="text-xs text-zinc-400">{t.label}</p>
+            <p className="mt-1 truncate text-[17px] font-semibold text-zinc-50">{t.value}</p>
+            <p className="mt-0.5 truncate font-mono text-xs text-zinc-400">{t.sub}</p>
+          </div>
+        ))}
+        <div className="rounded-xl bg-[#0d0d10] p-3.5">
+          <p className="text-xs text-zinc-400">Confidence</p>
+          <p className="mt-1 text-[17px] font-semibold text-zinc-50">{a.confidence}%</p>
+          <div className="mt-2.5 h-1 rounded-full bg-white/[.08]">
+            <div className="h-1 rounded-full bg-indigo-400" style={{ width: `${a.confidence}%` }} />
+          </div>
         </div>
-        <p className="mt-4 font-mono text-3xl font-semibold text-zinc-50 tabular-nums">{value}</p>
-        <p className="mt-0.5 text-sm text-zinc-400">{label}</p>
-        <p className="mt-2 font-mono text-[11px] text-zinc-600">{delta}</p>
-      </Card>
+      </div>
+
+      <div className="mx-5 mt-4 flex gap-2.5 rounded-xl border border-indigo-500/20 bg-indigo-500/[.07] px-4 py-3 text-sm leading-relaxed text-indigo-100/90 sm:mx-7">
+        <Sparkles className="mt-0.5 size-4 shrink-0 text-indigo-400" />
+        <p>
+          <span className="font-medium text-indigo-200">Why Meridian picked this: </span>
+          {a.why}
+        </p>
+      </div>
+
+      <div className="mt-3 px-5 pb-4 sm:px-7">
+        <button onClick={() => setShowDraft((s) => !s)} className="flex items-center gap-1 text-xs text-zinc-400 hover:text-zinc-200">
+          <ChevronRight className={cx("size-3.5 transition-transform", showDraft && "rotate-90")} />
+          {showDraft ? "Hide" : "View"} exactly what will be executed
+        </button>
+        {showDraft && <pre className="mrd-in mt-2 max-h-44 overflow-auto rounded-xl bg-[#0d0d10] p-3.5 font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-zinc-300">{a.draft}</pre>}
+      </div>
+
+      <div className="mt-auto flex flex-wrap items-center gap-2.5 border-t border-white/[.06] px-5 py-4 sm:px-7">
+        <Button variant="primary" icon={Check} loading={executing} onClick={onApprove} className="h-11 rounded-[11px] px-5 text-[15px]">
+          {executing ? "Executing…" : "Approve & Execute"}
+          {!executing && <Kbd>A</Kbd>}
+        </Button>
+        <Button icon={Pencil} disabled={executing} onClick={onEdit} className="h-11 rounded-[11px] px-4 text-[15px]">
+          Edit Draft<Kbd className="text-zinc-400">E</Kbd>
+        </Button>
+        <Button variant="danger" icon={X} disabled={executing} onClick={onReject} className="h-11 rounded-[11px] px-4 text-[15px]">
+          Reject<Kbd>R</Kbd>
+        </Button>
+        {index < total - 1 && (
+          <button onClick={onSkip} disabled={executing} className="ml-auto flex h-11 items-center gap-1 rounded-lg px-2 text-[13px] text-zinc-400 hover:text-zinc-100 disabled:opacity-50">
+            Skip for now <ChevronRight className="size-3.5" />
+          </button>
+        )}
+      </div>
+      {executing && <div className="mrd-scan absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-indigo-400 to-transparent" />}
+    </section>
+  );
+}
+
+function StatTile({ label, value, tone, onClick }: { label: string; value: ReactNode; tone?: "rose" | "emerald"; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="group rounded-2xl border border-white/[.06] bg-[#111113] p-3.5 text-left transition-colors hover:border-white/[.12]">
+      <p className="flex items-center justify-between text-xs text-zinc-400">
+        {label}
+        <ArrowUpRight className="size-3.5 text-zinc-600 transition-colors group-hover:text-zinc-300" />
+      </p>
+      <p className={cx("mt-1 text-2xl font-semibold tracking-[-0.02em] tabular-nums", tone === "rose" ? "text-rose-400" : tone === "emerald" ? "text-emerald-400" : "text-zinc-50")}>{value}</p>
     </button>
   );
 }
@@ -1312,15 +1470,51 @@ function CommandCenter() {
   const [draftText, setDraftText] = useState("");
   const [saving, setSaving] = useState(false);
   const [showResolved, setShowResolved] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
 
   const pending = approvals.filter((a) => a.status === "pending" || a.status === "executing");
   const resolved = approvals.filter((a) => a.status === "approved" || a.status === "rejected");
+  const idx = Math.min(current, Math.max(0, pending.length - 1));
   const urgentUnread = emails.filter((e) => e.priority === "Urgent" && e.unread).length;
-  const scheduledVideos = videos.filter((v) => v.stage === "Ready to Upload" || v.scheduledFor).length;
+  const rendering = videos.find((v) => v.stage === "Generating/Editing");
+  const today = events.filter((e) => e.day === 2).sort((a, b) => a.start - b.start);
 
+  /* --- carousel --- */
+  const scrollToIndex = useCallback((i: number, smooth = true) => {
+    const el = trackRef.current;
+    const child = el?.children[i] as HTMLElement | undefined;
+    if (el && child) el.scrollTo({ left: child.offsetLeft, behavior: smooth ? "smooth" : "auto" });
+  }, []);
+
+  const go = (i: number) => {
+    const n = Math.max(0, Math.min(pending.length - 1, i));
+    setCurrent(n);
+    scrollToIndex(n);
+  };
+
+  const onScroll = () => {
+    const el = trackRef.current;
+    const first = el?.children[0] as HTMLElement | undefined;
+    if (!el || !first) return;
+    const i = Math.round(el.scrollLeft / (first.offsetWidth + CAROUSEL_GAP));
+    if (i !== current) setCurrent(i);
+  };
+
+  // When a task leaves the queue, keep the carousel aligned to the current card.
+  const prevLen = useRef(pending.length);
+  useEffect(() => {
+    if (prevLen.current !== pending.length) {
+      prevLen.current = pending.length;
+      scrollToIndex(idx, false);
+    }
+  }, [pending.length, idx, scrollToIndex]);
+
+  /* --- actions --- */
   const setStatus = (id: string, status: ApprovalStatus) => setApprovals((as) => as.map((a) => (a.id === id ? { ...a, status } : a)));
 
   const approve = async (a: Approval) => {
+    if (a.status !== "pending") return;
     setStatus(a.id, "executing");
     log(`Executing ${a.id}: ${a.title}`, "action");
     const res = await meridianApi.executeApproval(a.id);
@@ -1332,6 +1526,7 @@ function CommandCenter() {
   };
 
   const reject = async (a: Approval) => {
+    if (a.status !== "pending") return;
     setStatus(a.id, "rejected");
     await meridianApi.rejectApproval(a.id);
     log(`Rejected ${a.id} — learning from feedback`, "warn");
@@ -1344,6 +1539,7 @@ function CommandCenter() {
   };
 
   const openEdit = (a: Approval) => {
+    if (a.status !== "pending") return;
     setEditing(a);
     setDraftText(a.draft);
   };
@@ -1365,166 +1561,191 @@ function CommandCenter() {
     await Promise.all(lowRisk.map(approve));
   };
 
+  // Keyboard: ←/→ (or J/K) browse · A approve · E edit · R reject
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (editing || el.tagName === "INPUT" || el.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const a = pending[idx];
+      const k = e.key.toLowerCase();
+      if (k === "arrowright" || k === "j") go(idx + 1);
+      else if (k === "arrowleft" || k === "k") go(idx - 1);
+      else if (a && k === "a") approve(a);
+      else if (a && k === "e") openEdit(a);
+      else if (a && k === "r") reject(a);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const minutes = Math.max(1, Math.round(pending.length * 0.4));
+
   return (
     <div>
-      <SectionTitle
-        eyebrow="Wednesday · 16 Dec"
-        title="Good afternoon, Alex."
-        right={
-          <div className="flex items-center gap-2 font-mono text-[11px] text-zinc-500">
-            <Bot className="size-3.5 text-indigo-400" />
-            Autonomy level: <span className="text-zinc-300">Supervised</span>
+      {/* Heading */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[13px] text-zinc-400">
+            Wednesday 16 December · <span className="text-emerald-400">Meridian online</span> · {tasksExecuted} tasks handled this week
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-zinc-50 sm:text-[32px] sm:leading-tight">
+            {pending.length ? `${pending.length} decision${pending.length > 1 ? "s" : ""}, about ${minutes} minute${minutes > 1 ? "s" : ""}` : "You're all caught up"}
+          </h1>
+        </div>
+        {pending.length > 0 && (
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="ghost" icon={ListChecks} onClick={approveAll}>
+              Approve all low-risk
+            </Button>
+            <div className="flex gap-1">
+              <button onClick={() => go(idx - 1)} disabled={idx === 0} aria-label="Previous task" className="grid size-9 place-items-center rounded-lg border border-white/[.08] text-zinc-300 transition-colors hover:bg-white/[.05] disabled:opacity-30">
+                <ChevronRight className="size-4 rotate-180" />
+              </button>
+              <button onClick={() => go(idx + 1)} disabled={idx >= pending.length - 1} aria-label="Next task" className="grid size-9 place-items-center rounded-lg border border-white/[.08] text-zinc-300 transition-colors hover:bg-white/[.05] disabled:opacity-30">
+                <ChevronRight className="size-4" />
+              </button>
+            </div>
           </div>
-        }
-      />
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard icon={TriangleAlert} label="Unread urgent emails" value={urgentUnread} delta="Investor + travel deadlines" tone="rose" onClick={() => goTo("inbox")} />
-        <KpiCard icon={CalendarDays} label="Upcoming bookings" value={events.filter((e) => e.type !== "focus").length} delta={`${events.filter((e) => e.aiBooked).length} booked by Meridian`} tone="indigo" onClick={() => goTo("bookings")} />
-        <KpiCard icon={Clapperboard} label="Videos scheduled" value={scheduledVideos} delta={`${videos.filter((v) => v.stage !== "Published").length} in pipeline`} tone="amber" onClick={() => goTo("studio")} />
-        <KpiCard icon={Zap} label="Autonomous tasks executed" value={tasksExecuted} delta="+12 in the last hour" tone="emerald" onClick={() => toast("Task ledger", `${tasksExecuted} tasks executed this week without intervention.`, "ai")} />
+        )}
       </div>
 
-      <div className="mt-6 grid gap-4 xl:grid-cols-3">
-        {/* Approval queue — centrepiece */}
-        <Card className="xl:col-span-2">
-          <CardHeader
-            icon={ShieldCheck}
-            title="Human-in-the-Loop Approval Queue"
-            subtitle={`${pending.length} actions prepared and awaiting your sign-off`}
-            right={
-              <Button size="sm" variant="ghost" icon={ListChecks} onClick={approveAll} disabled={!pending.length}>
-                <span className="hidden sm:inline">Approve all low-risk</span>
-              </Button>
-            }
-          />
-          <div className="divide-y divide-zinc-800/80">
-            {pending.length === 0 && (
-              <div className="flex flex-col items-center px-4 py-14 text-center">
-                <span className="grid size-12 place-items-center rounded-full bg-emerald-500/10 text-emerald-400">
-                  <CircleCheck className="size-6" />
-                </span>
-                <p className="mt-3 text-sm font-medium text-zinc-100">Queue clear</p>
-                <p className="mt-1 text-xs text-zinc-500">Meridian will surface new actions here as they&apos;re prepared.</p>
-              </div>
-            )}
-            {pending.map((a) => {
-              const k = KIND_META[a.kind];
-              const executing = a.status === "executing";
-              return (
-                <div key={a.id} className={cx("mrd-in relative px-4 py-4 transition-colors", executing ? "bg-indigo-500/[.04]" : "hover:bg-zinc-800/20")}>
-                  <div className="flex items-start gap-3">
-                    <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-300">
-                      <k.icon className="size-4" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <Pill tone={k.tone}>{k.label}</Pill>
-                        <Pill tone="amber" dot>
-                          Pending approval
-                        </Pill>
-                        {a.risk === "high" && <Pill tone="rose">High impact</Pill>}
-                        {a.edited && <Pill tone="indigo">Edited</Pill>}
-                        <span className="ml-auto font-mono text-[10px] text-zinc-600">
-                          {a.id} · {a.createdAt}
-                        </span>
-                      </div>
-                      <p className="mt-1.5 text-[15px] font-medium text-zinc-100">{a.title}</p>
-                      <p className="mt-0.5 text-sm text-zinc-400">{a.summary}</p>
-                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-zinc-500">
-                        <span>{a.meta}</span>
-                        <span className="flex items-center gap-1.5">
-                          confidence
-                          <span className="inline-block h-1 w-14 overflow-hidden rounded-full bg-zinc-800">
-                            <span className="block h-full bg-indigo-400" style={{ width: `${a.confidence}%` }} />
-                          </span>
-                          <span className="text-zinc-300">{a.confidence}%</span>
-                        </span>
-                      </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <Button variant="primary" size="sm" icon={Check} loading={executing} onClick={() => approve(a)}>
-                          {executing ? "Executing…" : "Approve & Execute"}
-                        </Button>
-                        <Button size="sm" icon={Pencil} disabled={executing} onClick={() => openEdit(a)}>
-                          Edit Draft
-                        </Button>
-                        <Button size="sm" variant="danger" icon={X} disabled={executing} onClick={() => reject(a)}>
-                          Reject
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                  {executing && <div className="mrd-scan absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-indigo-400 to-transparent" />}
-                </div>
-              );
-            })}
-          </div>
-          {resolved.length > 0 && (
-            <div className="border-t border-zinc-800">
-              <button onClick={() => setShowResolved((s) => !s)} className="flex w-full items-center justify-between px-4 py-2.5 text-xs text-zinc-500 hover:text-zinc-300">
-                <span>Resolved today ({resolved.length})</span>
-                <ChevronRight className={cx("size-3.5 transition-transform", showResolved && "rotate-90")} />
-              </button>
-              {showResolved && (
-                <div className="space-y-1 px-4 pb-3">
-                  {resolved.map((a) => (
-                    <div key={a.id} className="mrd-in flex items-center gap-2 rounded-lg bg-zinc-950/60 px-3 py-2 text-sm">
-                      {a.status === "approved" ? <CircleCheck className="size-4 text-emerald-400" /> : <CircleX className="size-4 text-rose-400" />}
-                      <span className={cx("flex-1 truncate", a.status === "rejected" ? "text-zinc-500 line-through" : "text-zinc-300")}>{a.title}</span>
-                      {a.status === "rejected" && (
-                        <button onClick={() => undo(a)} className="text-xs text-indigo-400 hover:text-indigo-300">
-                          Undo
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </Card>
+      {/* Progress through the queue: one segment per task, click to jump */}
+      {pending.length > 0 && (
+        <div className="mt-4 flex gap-1.5">
+          {pending.map((a, i) => (
+            <button key={a.id} onClick={() => go(i)} aria-label={`Go to task ${i + 1}: ${a.title}`} className="group flex-1 py-2">
+              <span className={cx("block h-1 rounded-full transition-colors", i === idx ? "bg-indigo-500" : "bg-white/10 group-hover:bg-white/25")} />
+            </button>
+          ))}
+        </div>
+      )}
 
-        {/* Right column: today's agenda + system health */}
-        <div className="space-y-4">
-          <Card>
-            <CardHeader icon={Clock} title="Today" subtitle="Wed · from Google Calendar" right={<Button size="sm" variant="ghost" onClick={() => goTo("bookings")}>Open</Button>} />
-            <div className="space-y-1 p-2">
-              {events
-                .filter((e) => e.day === 2)
-                .sort((a, b) => a.start - b.start)
-                .map((e) => (
-                  <div key={e.id} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-zinc-800/40">
-                    <span className="w-11 font-mono text-[11px] text-zinc-500">{fmtHour(e.start)}</span>
-                    <span className={cx("h-8 w-0.5 rounded-full", EVENT_STYLE[e.type].bar)} />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm text-zinc-200">{e.title}</p>
-                      {e.location && <p className="truncate text-xs text-zinc-500">{e.location}</p>}
-                    </div>
-                    {e.aiBooked && <Sparkles className="size-3.5 text-indigo-400" />}
-                  </div>
+      <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+        {/* Carousel of every pending task */}
+        <div className="min-w-0">
+          {pending.length === 0 ? (
+            <Card className="flex flex-col items-center px-6 py-20 text-center">
+              <span className="grid size-14 place-items-center rounded-full bg-emerald-500/10 text-emerald-400">
+                <CircleCheck className="size-7" />
+              </span>
+              <p className="mt-4 text-lg font-semibold text-zinc-100">Queue clear</p>
+              <p className="mt-1 max-w-sm text-sm text-zinc-400">Meridian will put new actions here as it prepares them. Ask for something in the bar above to get started.</p>
+            </Card>
+          ) : (
+            <>
+              <div ref={trackRef} onScroll={onScroll} className="mrd-track relative flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-1">
+                {pending.map((a, i) => (
+                  <ApprovalFocusCard
+                    key={a.id}
+                    a={a}
+                    index={i}
+                    total={pending.length}
+                    active={i === idx}
+                    onApprove={() => approve(a)}
+                    onEdit={() => openEdit(a)}
+                    onReject={() => reject(a)}
+                    onSkip={() => go(i + 1)}
+                  />
                 ))}
-            </div>
-          </Card>
-          <Card>
-            <CardHeader icon={Server} title="System health" subtitle="Connected services" />
-            <div className="space-y-2.5 p-4 text-sm">
-              {[
-                ["Gmail sync", "emerald", "12s ago"],
-                ["Calendar watch", "emerald", "live"],
-                ["YouTube quota", "amber", "78% used"],
-                ["Stripe webhooks", "emerald", "0 failures"],
-                ["LLM latency", "emerald", "p50 840ms"],
-              ].map(([n, t, v]) => (
-                <div key={n} className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-zinc-400">
-                    <span className={cx("size-1.5 rounded-full", t === "emerald" ? "bg-emerald-400" : "bg-amber-400")} />
-                    {n}
-                  </span>
-                  <span className="font-mono text-[11px] text-zinc-500">{v}</span>
+              </div>
+              <p className="mt-3 hidden text-xs text-zinc-500 sm:block">Swipe or scroll sideways to browse · ← → to move · A approve · E edit · R reject</p>
+            </>
+          )}
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            {rendering && (
+              <Card className="p-4">
+                <div className="flex items-center gap-2">
+                  <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
+                  <h2 className="text-[13px] font-semibold text-zinc-300">Meridian is working on</h2>
+                </div>
+                <p className="mt-2 text-[13px] text-zinc-300">Rendering “{rendering.title}” · {rendering.progress}%</p>
+                <div className="mt-2">
+                  <ProgressBar value={rendering.progress} tone="amber" />
+                </div>
+                <button onClick={() => goTo("studio")} className="mt-3 text-xs text-indigo-400 hover:text-indigo-300">
+                  Open Video Studio →
+                </button>
+              </Card>
+            )}
+
+            <Card className="p-2">
+              <div className="flex items-center justify-between px-2 pt-1.5 pb-1">
+                <h2 className="text-[13px] font-semibold text-zinc-300">Today</h2>
+                <button onClick={() => goTo("bookings")} className="text-xs text-indigo-400 hover:text-indigo-300">
+                  Calendar →
+                </button>
+              </div>
+              {today.map((e) => (
+                <div key={e.id} className="flex items-center gap-3 rounded-xl px-2.5 py-2">
+                  <span className="w-10 font-mono text-[11px] text-zinc-500">{fmtHour(e.start)}</span>
+                  <span className={cx("h-7 w-0.5 rounded-full", EVENT_STYLE[e.type].bar)} />
+                  <span className="min-w-0 flex-1 truncate text-[13px] text-zinc-300">{e.title}</span>
+                  {e.aiBooked && <Sparkles className="size-3 text-indigo-400" />}
                 </div>
               ))}
+            </Card>
+          </div>
+        </div>
+
+        {/* Side column */}
+        <div className="space-y-4">
+          <Card className="p-2">
+            <div className="flex items-center justify-between px-2 pt-1.5 pb-2">
+              <h2 className="text-[13px] font-semibold text-zinc-300">All tasks</h2>
+              <span className="text-xs text-zinc-500">{pending.length} pending</span>
             </div>
+            <div className="max-h-[300px] space-y-0.5 overflow-y-auto">
+              {pending.map((a, i) => (
+                <button
+                  key={a.id}
+                  onClick={() => go(i)}
+                  aria-current={i === idx ? "true" : undefined}
+                  className={cx("flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left transition-colors", i === idx ? "bg-indigo-500/[.12]" : "hover:bg-white/[.04]")}
+                >
+                  <span className={cx("size-2 shrink-0 rounded-full", KIND_META[a.kind].dot)} />
+                  <span className="min-w-0 flex-1">
+                    <span className={cx("block truncate text-[13px]", i === idx ? "text-zinc-50" : "text-zinc-300")}>{a.title}</span>
+                    <span className={cx("block truncate text-[11px]", a.due ? "text-rose-300/90" : "text-zinc-500")}>{a.due ?? a.meta}</span>
+                  </span>
+                  {a.status === "executing" ? <LoaderCircle className="size-3.5 animate-spin text-indigo-400" /> : <span className="font-mono text-[10px] text-zinc-600">{i + 1}</span>}
+                </button>
+              ))}
+              {pending.length === 0 && <p className="px-2.5 py-3 text-xs text-zinc-500">Nothing waiting on you.</p>}
+            </div>
+            {resolved.length > 0 && (
+              <div className="mt-1 border-t border-white/[.05] pt-1">
+                <button onClick={() => setShowResolved((s) => !s)} className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs text-zinc-400 hover:text-zinc-200">
+                  <span>Resolved today ({resolved.length})</span>
+                  <ChevronRight className={cx("size-3.5 transition-transform", showResolved && "rotate-90")} />
+                </button>
+                {showResolved && (
+                  <div className="space-y-0.5 pb-1">
+                    {resolved.map((a) => (
+                      <div key={a.id} className="mrd-in flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px]">
+                        {a.status === "approved" ? <CircleCheck className="size-3.5 shrink-0 text-emerald-400" /> : <CircleX className="size-3.5 shrink-0 text-rose-400" />}
+                        <span className={cx("flex-1 truncate", a.status === "rejected" ? "text-zinc-500 line-through" : "text-zinc-400")}>{a.title}</span>
+                        {a.status === "rejected" && (
+                          <button onClick={() => undo(a)} className="text-xs text-indigo-400 hover:text-indigo-300">
+                            Undo
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </Card>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <StatTile label="Urgent emails" value={urgentUnread} tone={urgentUnread ? "rose" : undefined} onClick={() => goTo("inbox")} />
+            <StatTile label="Bookings" value={events.filter((e) => e.type !== "focus").length} onClick={() => goTo("bookings")} />
+            <StatTile label="Videos scheduled" value={videos.filter((v) => v.stage === "Ready to Upload" || v.scheduledFor).length} onClick={() => goTo("studio")} />
+            <StatTile label="Tasks executed" value={tasksExecuted} tone="emerald" onClick={() => toast("Task ledger", `${tasksExecuted} tasks executed this week without intervention.`, "ai")} />
+          </div>
+
         </div>
       </div>
 
@@ -1551,9 +1772,9 @@ function CommandCenter() {
               value={draftText}
               onChange={(e) => setDraftText(e.target.value)}
               rows={10}
-              className="mt-3 w-full resize-none rounded-lg border border-zinc-800 bg-zinc-950 p-3 font-mono text-[12.5px] leading-relaxed text-zinc-200 focus:border-indigo-500/60 focus:outline-none"
+              className="mt-3 w-full resize-none rounded-xl border border-white/[.08] bg-[#0d0d10] p-3 font-mono text-[12.5px] leading-relaxed text-zinc-200 focus:border-indigo-500/60 focus:outline-none"
             />
-            <p className="mt-2 flex items-center gap-1.5 text-xs text-zinc-500">
+            <p className="mt-2 flex items-center gap-1.5 text-xs text-zinc-400">
               <Sparkles className="size-3 text-indigo-400" /> Meridian will execute exactly what you save here once approved.
             </p>
           </>
@@ -1670,8 +1891,8 @@ function InboxModule() {
       />
       <Card className="flex min-h-[640px] flex-1 overflow-hidden">
         {/* Left pane: list */}
-        <div className={cx("w-full flex-col border-r border-zinc-800 md:flex md:w-[360px] md:shrink-0", mobileView === "list" ? "flex" : "hidden")}>
-          <div className="flex gap-1 overflow-x-auto border-b border-zinc-800 p-2">
+        <div className={cx("w-full flex-col border-r border-white/[.07] md:flex md:w-[360px] md:shrink-0", mobileView === "list" ? "flex" : "hidden")}>
+          <div className="flex gap-1 overflow-x-auto border-b border-white/[.07] p-2">
             {INBOX_FILTERS.map((f) => (
               <button
                 key={f}
@@ -1690,7 +1911,7 @@ function InboxModule() {
                 key={e.id}
                 onClick={() => openEmail(e)}
                 className={cx(
-                  "relative w-full border-b border-zinc-800/60 px-4 py-3 text-left transition-colors",
+                  "relative w-full border-b border-white/[.05] px-4 py-3 text-left transition-colors",
                   selected?.id === e.id ? "bg-indigo-500/[.07]" : "hover:bg-zinc-800/30",
                 )}
               >
@@ -1720,7 +1941,7 @@ function InboxModule() {
         <div className={cx("min-w-0 flex-1 flex-col md:flex", mobileView === "thread" ? "flex" : "hidden")}>
           {selected && (
             <>
-              <div className="flex items-start gap-3 border-b border-zinc-800 px-5 py-4">
+              <div className="flex items-start gap-3 border-b border-white/[.07] px-5 py-4">
                 <button onClick={() => setMobileView("list")} className="rounded-md p-1 text-zinc-500 hover:text-zinc-200 md:hidden" aria-label="Back to inbox">
                   <ChevronRight className="size-4 rotate-180" />
                 </button>
@@ -1744,7 +1965,7 @@ function InboxModule() {
                 <div className="mb-4 flex gap-2.5 rounded-lg border border-indigo-500/20 bg-indigo-500/[.06] p-3">
                   <Sparkles className="mt-0.5 size-4 shrink-0 text-indigo-400" />
                   <div>
-                    <p className="font-mono text-[10px] tracking-wider text-indigo-300 uppercase">Meridian summary</p>
+                    <p className="text-xs font-medium text-indigo-300">Meridian summary</p>
                     <p className="mt-0.5 text-sm text-zinc-300">{selected.aiSummary}</p>
                   </div>
                 </div>
@@ -1756,7 +1977,7 @@ function InboxModule() {
                 {selected.attachments && (
                   <div className="mt-4 flex flex-wrap gap-2">
                     {selected.attachments.map((a) => (
-                      <button key={a} onClick={() => toast("Preview unavailable in prototype", a, "info")} className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-300 hover:border-zinc-700">
+                      <button key={a} onClick={() => toast("Preview unavailable in prototype", a, "info")} className="flex items-center gap-2 rounded-lg border border-white/[.07] bg-zinc-950 px-3 py-2 text-xs text-zinc-300 hover:border-zinc-700">
                         <FileText className="size-3.5 text-zinc-500" /> {a}
                       </button>
                     ))}
@@ -1765,7 +1986,7 @@ function InboxModule() {
               </div>
 
               {/* AI Co-Pilot Draft Box */}
-              <div className="border-t border-zinc-800 bg-zinc-950/50 p-4">
+              <div className="border-t border-white/[.07] bg-zinc-950/50 p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-300">
                     <Bot className="size-3.5 text-indigo-400" /> AI Co-Pilot
@@ -1778,7 +1999,7 @@ function InboxModule() {
                         disabled={drafting}
                         className={cx(
                           "rounded-full border px-2.5 py-0.5 text-[11px] transition-all disabled:opacity-60",
-                          tone === t ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-200" : "border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200",
+                          tone === t ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-200" : "border-white/[.07] text-zinc-400 hover:border-zinc-700 hover:text-zinc-200",
                         )}
                       >
                         {t}
@@ -1795,7 +2016,7 @@ function InboxModule() {
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   rows={6}
-                  className="mt-3 w-full resize-none rounded-lg border border-zinc-800 bg-zinc-900 p-3 text-sm leading-relaxed text-zinc-200 focus:border-indigo-500/60 focus:outline-none"
+                  className="mt-3 w-full resize-none rounded-lg border border-white/[.07] bg-zinc-900 p-3 text-sm leading-relaxed text-zinc-200 focus:border-indigo-500/60 focus:outline-none"
                   placeholder="Meridian is drafting…"
                 />
                 <div className="mt-2 flex items-center justify-between gap-2">
@@ -1921,10 +2142,10 @@ function BookingsModule() {
           <CardHeader icon={CalendarDays} title="Weekly schedule" subtitle="14 – 18 December" right={<div className="hidden gap-3 sm:flex">{(["meeting", "call", "travel", "dinner"] as const).map((t) => <span key={t} className="flex items-center gap-1 text-[11px] text-zinc-500 capitalize"><span className={cx("size-1.5 rounded-full", EVENT_STYLE[t].bar)} />{t}</span>)}</div>} />
           <div className="overflow-x-auto">
             <div className="min-w-[640px]">
-              <div className="grid grid-cols-[52px_repeat(5,1fr)] border-b border-zinc-800">
+              <div className="grid grid-cols-[52px_repeat(5,1fr)] border-b border-white/[.07]">
                 <div />
                 {DAYS.map((d, i) => (
-                  <div key={d} className={cx("border-l border-zinc-800/60 py-2 text-center text-xs", i === 2 ? "text-indigo-300" : "text-zinc-400")}>
+                  <div key={d} className={cx("border-l border-white/[.05] py-2 text-center text-xs", i === 2 ? "text-indigo-300" : "text-zinc-400")}>
                     {d}
                     {i === 2 && <span className="ml-1.5 rounded bg-indigo-500/20 px-1 font-mono text-[9px]">TODAY</span>}
                   </div>
@@ -1939,9 +2160,9 @@ function BookingsModule() {
                   ))}
                 </div>
                 {DAYS.map((d, day) => (
-                  <div key={d} className={cx("relative border-l border-zinc-800/60", day === 2 && "bg-indigo-500/[.02]")}>
+                  <div key={d} className={cx("relative border-l border-white/[.05]", day === 2 && "bg-indigo-500/[.02]")}>
                     {hours.map((h) => (
-                      <div key={h} className="border-t border-zinc-800/40" style={{ height: HOUR_PX }} />
+                      <div key={h} className="border-t border-white/[.05]" style={{ height: HOUR_PX }} />
                     ))}
                     {day === 2 && (
                       <div className="absolute inset-x-0 z-10 flex items-center" style={{ top: (14.4 - HOUR_START) * HOUR_PX }}>
@@ -1987,7 +2208,7 @@ function BookingsModule() {
                 }}
                 className="flex gap-2"
               >
-                <div className="flex flex-1 items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 focus-within:border-indigo-500/60">
+                <div className="flex flex-1 items-center gap-2 rounded-lg border border-white/[.07] bg-zinc-950 px-3 focus-within:border-indigo-500/60">
                   <MapPin className="size-3.5 shrink-0 text-zinc-500" />
                   <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. Flight to Melbourne Wednesday" className="h-9 min-w-0 flex-1 bg-transparent text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none" />
                 </div>
@@ -1997,7 +2218,7 @@ function BookingsModule() {
               </form>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {CONCIERGE_PRESETS.map((p) => (
-                  <button key={p.text} onClick={() => search(p.text)} disabled={searching} className="flex items-center gap-1.5 rounded-full border border-zinc-800 px-2.5 py-1 text-[11px] text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-200 disabled:opacity-50">
+                  <button key={p.text} onClick={() => search(p.text)} disabled={searching} className="flex items-center gap-1.5 rounded-full border border-white/[.07] px-2.5 py-1 text-[11px] text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-200 disabled:opacity-50">
                     <p.icon className="size-3" />
                     {p.text}
                   </button>
@@ -2239,7 +2460,7 @@ function VideoStudio() {
         {STAGES.map((stage, si) => {
           const items = videos.filter((x) => x.stage === stage);
           return (
-            <div key={stage} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-2">
+            <div key={stage} className="rounded-xl border border-white/[.07] bg-zinc-900/40 p-2">
               <div className="flex items-center justify-between px-1.5 pt-0.5 pb-2">
                 <p className="flex items-center gap-2 text-xs font-medium text-zinc-300">
                   <span className="font-mono text-[10px] text-zinc-600">0{si + 1}</span>
@@ -2252,7 +2473,7 @@ function VideoStudio() {
                   <button
                     key={x.id}
                     onClick={() => setSelectedId(x.id)}
-                    className={cx("mrd-in block w-full rounded-lg border bg-zinc-900 p-2 text-left transition-all hover:border-zinc-700", x.id === v.id ? "border-indigo-500/60 ring-1 ring-indigo-500/30" : "border-zinc-800")}
+                    className={cx("mrd-in block w-full rounded-lg border bg-zinc-900 p-2 text-left transition-all hover:border-zinc-700", x.id === v.id ? "border-indigo-500/60 ring-1 ring-indigo-500/30" : "border-white/[.07]")}
                   >
                     <Thumb hue={x.thumbHue} title={x.title} small />
                     <div className="mt-2 flex items-center justify-between">
@@ -2267,7 +2488,7 @@ function VideoStudio() {
                     {x.scheduledFor && <p className="mt-1.5 truncate font-mono text-[10px] text-emerald-400">{x.scheduledFor}</p>}
                   </button>
                 ))}
-                {items.length === 0 && <p className="rounded-lg border border-dashed border-zinc-800 py-6 text-center text-xs text-zinc-600">Empty</p>}
+                {items.length === 0 && <p className="rounded-lg border border-dashed border-white/[.07] py-6 text-center text-xs text-zinc-600">Empty</p>}
               </div>
             </div>
           );
@@ -2300,7 +2521,7 @@ function VideoStudio() {
               <Thumb hue={v.thumbHue} title={v.titleOptions[titleIdx[v.id] ?? 0] ?? v.title} />
               <div>
                 <div className="flex items-center justify-between">
-                  <label className="font-mono text-[10px] tracking-wider text-zinc-500 uppercase">AI Hook</label>
+                  <label className="text-xs font-medium text-zinc-400">AI Hook</label>
                   <Button size="sm" variant="ghost" icon={Sparkles} loading={regenLoading} onClick={regenHook}>
                     Regenerate
                   </Button>
@@ -2308,20 +2529,20 @@ function VideoStudio() {
                 <p className="mt-1 rounded-lg border border-indigo-500/20 bg-indigo-500/[.06] p-3 text-[15px] font-medium text-zinc-100">“{v.hook}”</p>
               </div>
               <div>
-                <label className="font-mono text-[10px] tracking-wider text-zinc-500 uppercase">Script</label>
-                <textarea value={v.script} onChange={(e) => patch({ script: e.target.value })} rows={8} className="mt-1 w-full resize-none rounded-lg border border-zinc-800 bg-zinc-950 p-3 font-mono text-[12px] leading-relaxed text-zinc-300 focus:border-indigo-500/60 focus:outline-none" />
+                <label className="text-xs font-medium text-zinc-400">Script</label>
+                <textarea value={v.script} onChange={(e) => patch({ script: e.target.value })} rows={8} className="mt-1 w-full resize-none rounded-lg border border-white/[.07] bg-zinc-950 p-3 font-mono text-[12px] leading-relaxed text-zinc-300 focus:border-indigo-500/60 focus:outline-none" />
               </div>
             </div>
 
             {/* Right: metadata + publish */}
             <div className="space-y-4">
               <div>
-                <label className="font-mono text-[10px] tracking-wider text-zinc-500 uppercase">Title options</label>
+                <label className="text-xs font-medium text-zinc-400">Title options</label>
                 <div className="mt-1 space-y-1.5">
                   {v.titleOptions.map((t, i) => {
                     const active = (titleIdx[v.id] ?? 0) === i;
                     return (
-                      <label key={t} className={cx("flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm transition-colors", active ? "border-indigo-500/50 bg-indigo-500/10 text-zinc-100" : "border-zinc-800 text-zinc-400 hover:border-zinc-700")}>
+                      <label key={t} className={cx("flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm transition-colors", active ? "border-indigo-500/50 bg-indigo-500/10 text-zinc-100" : "border-white/[.07] text-zinc-400 hover:border-zinc-700")}>
                         <input type="radio" name={`title-${v.id}`} checked={active} onChange={() => setTitleIdx((m) => ({ ...m, [v.id]: i }))} className="sr-only" />
                         <span className={cx("grid size-4 shrink-0 place-items-center rounded-full border", active ? "border-indigo-400" : "border-zinc-600")}>{active && <span className="size-2 rounded-full bg-indigo-400" />}</span>
                         <span className="flex-1">{t}</span>
@@ -2332,12 +2553,12 @@ function VideoStudio() {
                 </div>
               </div>
               <div>
-                <label className="font-mono text-[10px] tracking-wider text-zinc-500 uppercase">SEO description</label>
-                <textarea value={v.description} onChange={(e) => patch({ description: e.target.value })} rows={4} className="mt-1 w-full resize-none rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-[13px] leading-relaxed text-zinc-300 focus:border-indigo-500/60 focus:outline-none" />
+                <label className="text-xs font-medium text-zinc-400">SEO description</label>
+                <textarea value={v.description} onChange={(e) => patch({ description: e.target.value })} rows={4} className="mt-1 w-full resize-none rounded-lg border border-white/[.07] bg-zinc-950 p-3 text-[13px] leading-relaxed text-zinc-300 focus:border-indigo-500/60 focus:outline-none" />
               </div>
               <div>
-                <label className="font-mono text-[10px] tracking-wider text-zinc-500 uppercase">Tags</label>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-950 p-2">
+                <label className="text-xs font-medium text-zinc-400">Tags</label>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5 rounded-lg border border-white/[.07] bg-zinc-950 p-2">
                   {v.tags.map((t) => (
                     <span key={t} className="group flex items-center gap-1 rounded-md bg-zinc-800 px-2 py-0.5 text-xs text-zinc-300">
                       <Tag className="size-2.5 text-zinc-500" />
@@ -2362,11 +2583,11 @@ function VideoStudio() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
-                <p className="font-mono text-[10px] tracking-wider text-zinc-500 uppercase">Destinations</p>
+              <div className="rounded-xl border border-white/[.07] bg-zinc-950/60 p-3">
+                <p className="text-xs font-medium text-zinc-400">Destinations</p>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {PLATFORMS.map((p) => (
-                    <div key={p.id} className={cx("flex items-center gap-2 rounded-lg border px-2.5 py-2 transition-colors", platforms[p.id] ? "border-indigo-500/30 bg-indigo-500/5" : "border-zinc-800")}>
+                    <div key={p.id} className={cx("flex items-center gap-2 rounded-lg border px-2.5 py-2 transition-colors", platforms[p.id] ? "border-indigo-500/30 bg-indigo-500/5" : "border-white/[.07]")}>
                       <p.icon className={cx("size-3.5", platforms[p.id] ? "text-indigo-300" : "text-zinc-500")} />
                       <span className="flex-1 text-xs text-zinc-300">{p.label}</span>
                       <Toggle checked={platforms[p.id]} onChange={(val) => setPlatforms((s) => ({ ...s, [p.id]: val }))} label={p.label} />
@@ -2374,7 +2595,7 @@ function VideoStudio() {
                   ))}
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="h-9 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 font-mono text-xs text-zinc-300 [color-scheme:dark] focus:border-indigo-500/60 focus:outline-none" />
+                  <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="h-9 rounded-lg border border-white/[.07] bg-zinc-900 px-2.5 font-mono text-xs text-zinc-300 [color-scheme:dark] focus:border-indigo-500/60 focus:outline-none" />
                   <Button variant="primary" icon={Upload} loading={upload.running} disabled={v.stage === "Published"} onClick={scheduleUpload} className="flex-1">
                     {v.stage === "Published" ? "Already scheduled" : upload.running ? "Uploading…" : "Schedule & Auto-Upload"}
                   </Button>
@@ -2448,7 +2669,7 @@ function IntegrationCard({ integ, onChange }: { integ: Integration; onChange: (p
   return (
     <Card className={cx("flex flex-col transition-colors", integ.connected ? "hover:border-zinc-700" : "opacity-90")}>
       <div className="flex items-start gap-3 p-4">
-        <span className={cx("grid size-10 shrink-0 place-items-center rounded-lg border", integ.connected ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-300" : "border-zinc-800 bg-zinc-950 text-zinc-500")}>
+        <span className={cx("grid size-10 shrink-0 place-items-center rounded-lg border", integ.connected ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-300" : "border-white/[.07] bg-zinc-950 text-zinc-500")}>
           <integ.icon className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -2457,12 +2678,12 @@ function IntegrationCard({ integ, onChange }: { integ: Integration; onChange: (p
         </div>
         <Toggle checked={integ.connected} onChange={toggle} label={`Connect ${integ.name}`} />
       </div>
-      <div className="space-y-3 border-t border-zinc-800 p-4">
+      <div className="space-y-3 border-t border-white/[.07] p-4">
         <div>
-          <label className="flex items-center gap-1.5 font-mono text-[10px] tracking-wider text-zinc-500 uppercase">
+          <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-400">
             <Key className="size-3" /> API key
           </label>
-          <div className="mt-1 flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950 pr-1 focus-within:border-indigo-500/60">
+          <div className="mt-1 flex items-center gap-1 rounded-lg border border-white/[.07] bg-zinc-950 pr-1 focus-within:border-indigo-500/60">
             <input
               type={showKey ? "text" : "password"}
               value={integ.apiKey}
@@ -2476,10 +2697,10 @@ function IntegrationCard({ integ, onChange }: { integ: Integration; onChange: (p
           </div>
         </div>
         <div>
-          <label className="flex items-center gap-1.5 font-mono text-[10px] tracking-wider text-zinc-500 uppercase">
+          <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-400">
             <Webhook className="size-3" /> Webhook endpoint
           </label>
-          <div className="mt-1 flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950 pr-1 focus-within:border-indigo-500/60">
+          <div className="mt-1 flex items-center gap-1 rounded-lg border border-white/[.07] bg-zinc-950 pr-1 focus-within:border-indigo-500/60">
             <input value={integ.webhookUrl} onChange={(e) => onChange({ webhookUrl: e.target.value })} className="h-8 min-w-0 flex-1 bg-transparent px-2.5 font-mono text-xs text-zinc-300 focus:outline-none" />
             <button onClick={copy} className="rounded p-1 text-zinc-500 hover:text-zinc-200" aria-label="Copy endpoint">
               <Copy className="size-3.5" />
@@ -2494,7 +2715,7 @@ function IntegrationCard({ integ, onChange }: { integ: Integration; onChange: (p
           ))}
         </div>
       </div>
-      <div className="mt-auto flex items-center justify-between border-t border-zinc-800 px-4 py-2.5">
+      <div className="mt-auto flex items-center justify-between border-t border-white/[.07] px-4 py-2.5">
         <div className="flex items-center gap-2">
           <Pill tone={statusStyle[status][0]} dot>
             {statusStyle[status][1]}
@@ -2560,7 +2781,7 @@ function IntegrationsModule() {
       <div className="mt-5 grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader icon={Rocket} title="Autonomy rules" subtitle="Guardrails Meridian follows when acting without you" />
-          <div className="divide-y divide-zinc-800/70">
+          <div className="divide-y divide-white/[.05]">
             {rules.map((r) => (
               <div key={r.id} className="flex items-center gap-3 px-4 py-3">
                 <span className="flex-1 text-sm text-zinc-300">{r.text}</span>
@@ -2694,6 +2915,11 @@ export default function MeridianOS() {
           summary: `Drafted from your prompt. Addressed to ${target}, executive tone.`,
           draft: (DRAFTS_BY_TONE[/acme/.test(p) ? "em_02" : "default"] as Record<Tone, string>)["Follow-Up"],
           meta: `To: ${target} · drafted ${nowHHMM()}`,
+          tiles: [
+            { label: "Recipient", value: target, sub: "From your prompt" },
+            { label: "Tone", value: "Follow-up", sub: "Editable before sending" },
+          ],
+          why: "You asked for this just now. Review the wording, then approve to send it from your Gmail.",
           confidence: 86,
           risk: "low",
           createdAt: nowHHMM(),
@@ -2764,12 +2990,15 @@ export default function MeridianOS() {
         .mrd-fade { animation: mrd-fade .2s ease-out both }
         .mrd-toast { animation: mrd-toast .25s cubic-bezier(.2,.9,.3,1.2) both }
         .mrd-scan { animation: mrd-scan 1.1s linear infinite }
+        .mrd-root .font-mono { font-family: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace }
+        .mrd-track { scrollbar-width: none } .mrd-track::-webkit-scrollbar { display: none }
+        @media (prefers-reduced-motion: reduce) { .mrd-root *, .mrd-root *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important } }
         .mrd-scroll::-webkit-scrollbar, .mrd-root ::-webkit-scrollbar { width: 8px; height: 8px }
         .mrd-root ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 8px }
         .mrd-root ::-webkit-scrollbar-track { background: transparent }
       `}</style>
 
-      <div className="mrd-root flex h-dvh w-full overflow-hidden bg-zinc-950 text-zinc-200 antialiased selection:bg-indigo-500/30">
+      <div style={{ fontFamily: "var(--font-geist), Geist, system-ui, sans-serif" }} className="mrd-root flex h-dvh w-full overflow-hidden bg-[#09090b] text-zinc-200 antialiased selection:bg-indigo-500/30">
         {/* ambient glow */}
         <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(60%_50%_at_50%_-10%,rgba(99,102,241,.12),transparent)]" />
 
